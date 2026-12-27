@@ -275,7 +275,7 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 <section id="profile-panel-password" class="stack monitor-tab-panel<?= $activeTab === 'password' ? ' is-active' : '' ?>" role="tabpanel" aria-labelledby="profile-tab-password" data-tab-panel="password"<?= $activeTab === 'password' ? '' : ' hidden' ?>>
 	<h2><?= e__('profile.password.heading') ?></h2>
 
-	<form method="post" action="<?= e($base_url) ?>/profile/password" class="stack">
+	<form method="post" action="<?= e($base_url) ?>/profile/password" class="stack" data-password-visibility-form>
 		<?= csrf_field() ?>
 		<div>
 			<label for="current_password"><?= e__('profile.password.current') ?></label><br>
@@ -283,6 +283,7 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 				type="password"
 				id="current_password"
 				name="current_password"
+				data-password-visibility-field
 				required
 			>
 		</div>
@@ -293,6 +294,7 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 				type="password"
 				id="new_password"
 				name="new_password"
+				data-password-visibility-field
 				required
 			>
 		</div>
@@ -303,15 +305,16 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 				type="password"
 				id="confirm_password"
 				name="confirm_password"
+				data-password-visibility-field
 				required>
 		</div>
-		<div id="password_mismatch_warning" class="password-warning is-hidden">
+		<div id="password_mismatch_warning" data-password-mismatch-warning class="password-warning is-hidden">
 			<?= e__('profile.password.mismatch_warning') ?>
 		</div>
 		<div class="password-toggle">
 			<label for="show_passwords">
 				<?= e__('profile.password.show') ?>
-				<input type="checkbox" id="show_passwords">
+				<input type="checkbox" id="show_passwords" data-password-visibility-toggle aria-controls="current_password new_password confirm_password">
 			</label>
 		</div>
 		<div>

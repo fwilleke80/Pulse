@@ -16,8 +16,12 @@ use Throwable;
 /** @brief Classifies a successful-cron timestamp using Pulse's 24-hour health threshold. */
 final class CronHealth
 {
-	/** @brief Returns recent, stale, or never. @param string|null $lastRun UTC database timestamp. */
-	public static function Status(?string $lastRun): string
+	/**
+	 * @brief Returns recent, stale, or never.
+	 * @param string|null $lastRun UTC database timestamp.
+	 * @param int|null $now Unix time override for deterministic boundary tests.
+	 */
+	public static function Status(?string $lastRun, ?int $now = null): string
 	{
 		if ($lastRun === null || trim($lastRun) === '')
 		{
@@ -26,7 +30,7 @@ final class CronHealth
 		try
 		{
 			$timestamp = new DateTimeImmutable($lastRun, new DateTimeZone('UTC'));
-			return (time() - $timestamp->getTimestamp()) > 86400 ? 'stale' : 'recent';
+			return (($now ?? time()) - $timestamp->getTimestamp()) > 86400 ? 'stale' : 'recent';
 		}
 		catch (Throwable)
 		{

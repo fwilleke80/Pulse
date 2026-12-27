@@ -724,41 +724,46 @@ document.addEventListener('DOMContentLoaded', function ()
 
 	}
 
-	const toggle = document.getElementById('show_passwords');
-	const currentPassword = document.getElementById('current_password');
-	const newPassword = document.getElementById('new_password');
-	const confirmPassword = document.getElementById('confirm_password');
-	const warning = document.getElementById('password_mismatch_warning');
-
-	if (toggle)
+	// Resolve password controls within their own form; global IDs are not a safe scope
+	// when other account/security password inputs appear on the same page.
+	for (const form of document.querySelectorAll('[data-password-visibility-form]'))
 	{
-		toggle.addEventListener('change', function ()
-		{
-			const type = toggle.checked ? 'text' : 'password';
+		const toggle = form.querySelector('[data-password-visibility-toggle]');
+		const fields = Array.from(form.querySelectorAll('[data-password-visibility-field]'));
+		const newPassword = form.querySelector('[name="new_password"]');
+		const confirmPassword = form.querySelector('[name="confirm_password"]');
+		const warning = form.querySelector('[data-password-mismatch-warning]');
 
-			for (const field of [currentPassword, newPassword, confirmPassword])
+		if (toggle && fields.length)
+		{
+			/** @brief Reveals or masks every password in this form together. */
+			const updateVisibility = function ()
 			{
-				if (field)
+				const type = toggle.checked ? 'text' : 'password';
+				for (const field of fields)
 				{
-					field.type = type;
+					field.setAttribute('type', type);
 				}
-			}
-		});
-	}
+			};
 
-	if (newPassword && confirmPassword && warning)
-	{
-		/** @brief Updates the password confirmation mismatch state. */
-		const checkPasswords = function ()
+			toggle.addEventListener('change', updateVisibility);
+			updateVisibility();
+		}
+
+		if (newPassword && confirmPassword && warning)
 		{
-			const mismatch = newPassword.value !== confirmPassword.value && (newPassword.value !== '' || confirmPassword.value !== '');
-			warning.classList.toggle('is-hidden', !mismatch);
-			newPassword.classList.toggle('password-error', mismatch);
-			confirmPassword.classList.toggle('password-error', mismatch);
-		};
+			/** @brief Updates password confirmation errors without changing the values. */
+			const checkPasswords = function ()
+			{
+				const mismatch = newPassword.value !== confirmPassword.value && (newPassword.value !== '' || confirmPassword.value !== '');
+				warning.classList.toggle('is-hidden', !mismatch);
+				newPassword.classList.toggle('password-error', mismatch);
+				confirmPassword.classList.toggle('password-error', mismatch);
+			};
 
-		newPassword.addEventListener('input', checkPasswords);
-		confirmPassword.addEventListener('input', checkPasswords);
+			newPassword.addEventListener('input', checkPasswords);
+			confirmPassword.addEventListener('input', checkPasswords);
+		}
 	}
 
 	const cronTokenField = document.querySelector('[data-cron-token]');
@@ -3448,7 +3453,9 @@ document.addEventListener('click', (event) =>
 		const right = value(b);
 		if (!left && right) return 1;
 		if (left && !right) return -1;
-		const comparison = kind === 'date' ? left.localeCompare(right) : left.localeCompare(right, undefined, {sensitivity: 'base', numeric: true});
+		const comparison = kind === 'number' ? Number(left) - Number(right)
+			: kind === 'date' ? left.localeCompare(right)
+			: left.localeCompare(right, undefined, {sensitivity: 'base', numeric: true});
 		return descending ? -comparison : comparison;
 	});
 	for (const row of rows)

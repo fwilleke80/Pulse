@@ -64,7 +64,7 @@ ob_start();
 				<tr>
 					<th><button type="button" class="table-sort-button" data-sort-column="0"><?= e__('monitors.index.table.name') ?></button></th>
 					<th><?= e__('monitors.index.table.description') ?></th>
-					<th><button type="button" class="table-sort-button" data-sort-column="2"><?= e__('monitors.index.table.status') ?></button></th>
+					<th><button type="button" class="table-sort-button" data-sort-column="2" data-sort-kind="number"><?= e__('monitors.index.table.status') ?></button></th>
 					<th><button type="button" class="table-sort-button" data-sort-column="3" data-sort-kind="date"><?= e__('monitors.index.table.last_confirmed') ?></button></th>
 					<th><button type="button" class="table-sort-button" data-sort-column="4" data-sort-kind="date"><?= e__('monitors.index.table.next_action') ?></button></th>
 					<th><?= e__('monitors.index.table.actions') ?></th>
@@ -75,6 +75,18 @@ ob_start();
 					<?php
 					$statusClass = monitor_status($monitor);
 					$statusKey = 'monitors.status.' . $statusClass;
+					// Lower sort values represent more urgent operational states.
+					$statusPriority = match ($statusClass)
+					{
+						'overdue' => 0,
+						'safety-pending' => 1,
+						'awaiting' => 2,
+						'escalated' => 3,
+						'checked-in' => 4,
+						'paused' => 5,
+						'archived' => 6,
+						default => 7,
+					};
 					$uncheckedContactCount = (int)($monitor['unchecked_contact_count'] ?? 0);
 					$failedNotificationCount = (int)($monitor['failed_notification_count'] ?? 0);
 					$releaseBlocked = (string)($monitor['latest_release_status'] ?? '') === 'blocked';
@@ -90,7 +102,7 @@ ob_start();
 						<td class="monitor-description">
 							<?= !empty($monitor['description']) ? e(abbrev((string)$monitor['description'], 120)) : '<span aria-hidden="true">—</span>' ?>
 						</td>
-						<td class="monitor-status-cell" data-sort-value="<?= e__($statusKey) ?>">
+						<td class="monitor-status-cell" data-sort-value="<?= $statusPriority ?>">
 							<span class="status-badge status-<?= e($statusClass) ?>"><?= e__($statusKey) ?></span>
 							<?php if ($failedNotificationCount > 0): ?>
 								<small class="table-warning table-warning-critical"><?= e__('monitors.notifications.delivery_failed_short') ?></small>

@@ -1,3 +1,10 @@
+## 1.5.10 - 2026-11-07
+
+- Fix and harden the mandatory password-change form: “Show passwords” now controls the current, new and confirmation fields as a single form-scoped group. Keep password-mismatch validation independent of visibility and explicitly initialize the checkbox state.
+- Bump the application/asset version so browsers load the corrected JavaScript rather than reusing previously cached 1.5.9 assets.
+- Retain and verify the existing Maintenance log viewer, cron-health warnings and sortable Monitor “Next action” column, already shipped in 1.5.7–1.5.9.
+- Extend regression coverage for password visibility, cron-health boundaries, monitor list parity and sorting, safety-gate idempotency and queued owner-warning priority. No database migration or new CI pipeline.
+
 ## 1.5.9 - 2026-10-31
 
 - Fix the development-only "Expire safety contact window now" action: skip the active test cycle's remaining safety reminders, cancel undelivered safety-reminder mail, and move its deadline into the past. The regular scheduler then expires the gate (after safety invitations are actually delivered) and follows existing recipient-release safeguards. No production escalation rules or monitor configuration are changed.
