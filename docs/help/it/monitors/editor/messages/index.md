@@ -1,5 +1,7 @@
 # Messaggi e contenuti
 
+Aiuta chi legge a riconoscere il tuo messaggio e a capire cosa fare.
+
 Scegli prima il pubblico. I tuoi modelli coprono scadenza e promemoria. Destinatari e contatti di sicurezza hanno versioni linguistiche separate. Controlla oggetto, testo e avvisi sui segnaposto mancanti.
 
 Il portale comprende introduzione comune e messaggio personale predefinito. I testi individuali hanno precedenza. Scegli accesso senza scadenza, una durata proposta o giorni personalizzati.

@@ -1,5 +1,7 @@
 # Kontosicherheit
 
+Richte einen zweiten Anmeldeweg ein, solange du dein aktuelles Gerät noch hast.
+
 Registriere einen Passkey auf einem Gerät, das du dabeihast. Teste ihn in einem zweiten Browserfenster, bevor du einen alten Passkey entfernst.
 
 Scanne für TOTP den QR-Code mit einer Authenticator-App und bestätige den aktuellen Code. Verwahre die Wiederherstellungscodes getrennt vom Handy.

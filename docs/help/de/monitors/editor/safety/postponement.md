@@ -8,6 +8,6 @@ Wähle Personen, mit denen du regelmäßig sprichst, und je mindestens eine Adre
 
 ## Verwandte Themen
 
-- [Als Sicherheitskontakt antworten](../../../getting-started/respond.md)
+- [So helfen dir Sicherheitskontakte](../../../getting-started/safety-contacts.md)
 - [Für einen persönlichen Notfall vorsorgen](../../../tutorials/personal.md)
 - [Notstopp](../../../getting-started/stop.md)

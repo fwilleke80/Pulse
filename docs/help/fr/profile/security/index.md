@@ -1,5 +1,7 @@
 # Sécurité du compte
 
+Prévoyez une autre façon de vous connecter tant que vous avez encore votre appareil.
+
 Enregistrez une clé d’accès sur un appareil que vous emportez. Testez-la dans une autre fenêtre avant de supprimer l’ancienne.
 
 Pour TOTP, scannez le code QR avec une application d’authentification et confirmez le code actuel. Gardez les codes de secours à part du téléphone.

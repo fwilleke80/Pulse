@@ -32,12 +32,14 @@ $branch = static function (string $parent) use (&$branch, $children, $links, $cr
 ob_start();
 ?>
 <div class="help-reader" data-help-reader lang="<?= e($locale) ?>">
+	<?php if (!$contextOnly): ?>
 	<form class="help-search" role="search" method="get" action="<?= e($base_url) ?>/help">
 		<input type="hidden" name="lang" value="<?= e($locale) ?>">
 		<input type="search" name="q" maxlength="120" value="<?= e($query) ?>" aria-label="<?= e__('help.search') ?>" placeholder="<?= e__('help.search') ?>">
 		<button class="btn-primary" type="submit"><?= e__('help.go') ?></button>
 	</form>
-	<?php if (!$panel && ($article || $query !== '')): ?>
+	<?php endif; ?>
+	<?php if (!$contextOnly && !$panel && ($article || $query !== '')): ?>
 	<div class="help-grid">
 		<nav class="help-tree" aria-label="<?= e__('help.contents') ?>">
 			<a href="<?= e($home) ?>"><?= e__('help.contents') ?></a>
@@ -45,7 +47,7 @@ ob_start();
 		</nav>
 	<?php endif; ?>
 	<article class="help-page">
-		<?php if ($article || $query !== ''): ?>
+		<?php if (!$contextOnly && ($article || $query !== '')): ?>
 			<nav class="help-crumb" aria-label="<?= e__('help.contents') ?>">
 				<a href="<?= e($home) ?>"><?= e__('help.title') ?></a>
 				<?php foreach ($crumbs as $key): ?>
@@ -76,11 +78,13 @@ ob_start();
 				<?php endforeach; ?>
 				</ul>
 			<?php endif; ?>
+			<?php if ($neighbors): ?>
 			<nav class="help-steps">
 				<?php foreach ($neighbors as $direction => $key): ?>
 					<a rel="<?= $direction === 'next' ? 'next' : 'prev' ?>" href="<?= e($topicUrl($key)) ?>"><small><?= e__('help.' . $direction) ?></small><?= e($links[$key]) ?></a>
 				<?php endforeach; ?>
 			</nav>
+			<?php endif; ?>
 		<?php elseif ($query !== ''): ?>
 			<h1><?= e__('help.results') ?></h1>
 			<?php if (!$results): ?><p><?= e__('help.none') ?></p><?php endif; ?>
@@ -99,7 +103,7 @@ ob_start();
 			</div>
 		<?php endif; ?>
 	</article>
-	<?php if (!$panel && ($article || $query !== '')): ?></div><?php endif; ?>
+	<?php if (!$contextOnly && !$panel && ($article || $query !== '')): ?></div><?php endif; ?>
 </div>
 <?php
 $content = ob_get_clean();

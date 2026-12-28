@@ -1,8 +1,8 @@
 # Contacts
 
-La liste indique noms, adresses, nombre d’adresses vérifiées, téléphones et notes. Cliquez sur un nom pour le modifier. Le menu à trois points permet de supprimer un contact inutilisé.
+Les contacts forment votre carnet d’adresses. Enregistrez une personne une fois, puis choisissez son rôle par moniteur. Un contact de sécurité peut aider à reporter l’envoi. Un destinataire reçoit votre message. L’ajout seul ne déclenche aucun envoi.
 
-Un contact peut servir dans plusieurs moniteurs. Chaque moniteur détermine son rôle de destinataire ou de contact de sécurité. L’ajout n’envoie aucun e-mail.
+La liste indique noms, adresses, nombre d’adresses vérifiées, téléphones et notes. Cliquez sur un nom pour le modifier. Le menu à trois points permet de supprimer un contact inutilisé.
 
 <!-- chapters -->
 

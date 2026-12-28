@@ -1,12 +1,5 @@
-# So funktioniert Pulse
+# Was ist Pulse?
 
-Ein Monitor erwartet regelmäßig ein Lebenszeichen. Bleibt es aus, erinnert dich Pulse. Reagierst du weiterhin nicht, kann Pulse die von dir ausgewählten Personen benachrichtigen.
+Mit Pulse kannst du vertrauten Menschen Anweisungen hinterlassen, falls du sie irgendwann nicht mehr selbst erreichen kannst. Du schreibst die Nachrichten, wählst die Empfänger und bestimmst, wie lange Pulse vor dem Versand warten soll.
 
-Eine E-Mail bekommen? Als **Sicherheitskontakt** kannst du eine Benachrichtigung aufschieben. Als **Empfänger** erhältst du eine Nachricht oder Zugriff auf Dokumente. Für beides brauchst du kein Pulse-Konto.
-
-<!-- related -->
-
-## Verwandte Themen
-
-- [Registrierung und Einladungen](registration.md)
-- [Ersten Monitor anlegen](../tutorials/first-monitor.md)
+Mit einem regelmäßigen **Check-in** zeigst du Pulse, dass du noch reagieren kannst. Solange du dich rechtzeitig meldest, bleiben deine Nachrichten und Dokumente bei dir. Verpasst du einen Check-in, versucht Pulse zuerst, dich zu erreichen.

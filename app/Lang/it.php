@@ -131,7 +131,6 @@ Il link apre una pagina di conferma e non richiede l’accesso. Arresta solo il 
 	'contacts.add.name' => 'Nome',
 	'contacts.add.email' => 'E-mail',
 	'contacts.notification_language' => 'Lingua dell’interfaccia Pulse',
-	'contacts.notification_language_hint' => 'Pulse usa questa lingua per le pagine aperte da questo contatto, come la conferma di sicurezza e il portale destinatario. Controlla inoltre le e-mail generate da Pulse per questo contatto, come i codici di accesso al portale, e seleziona i testi predefiniti integrati per le notifiche ai contatti di sicurezza e ai destinatari.',
 	'contacts.add.cell_phone' => 'Cellulare',
 	'contacts.add.notes' => 'Note',
 	'contacts.add.submit' => 'Crea contatto',

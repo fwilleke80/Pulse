@@ -8,6 +8,6 @@ Après l’envoi, vérifiez l’historique et révoquez au besoin l’accès au 
 
 ## Voir aussi
 
-- [Ouvrir vos documents privés](../../../getting-started/portal.md)
+- [Que reçoivent les destinataires ?](../../../getting-started/recipients.md)
 - [Arrêt d’urgence](../../../getting-started/stop.md)
 - [Partager des fichiers et des textes](../documents/sharing.md)

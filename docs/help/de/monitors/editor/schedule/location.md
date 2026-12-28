@@ -13,4 +13,4 @@ Empfänger sehen Zeit und Genauigkeit in der Tabelle. Erst das Öffnen der Karte
 ## Verwandte Themen
 
 - [Reise mit schlechtem Empfang planen](../../../tutorials/travel.md)
-- [Private Dokumente öffnen](../../../getting-started/portal.md)
+- [Was erhalten Empfänger?](../../../getting-started/recipients.md)

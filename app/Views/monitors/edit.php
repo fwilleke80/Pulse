@@ -162,13 +162,7 @@ ob_start();
 ?>
 
 <?= pulse_heading(__('monitors.edit.heading'), 'monitors.edit', $locale, $currentUser ?? null, $activeTab) ?>
-<div class="editor-heading">
-	<div>
-
-		<p class="form-hint"><?= e__('monitors.edit.intro') ?></p>
-	</div>
-	<span class="status-badge status-<?= e($currentStatus) ?>"><?= e__(!$isArchived && !empty($monitor['emergency_stopped_at']) ? 'monitors.overview.emergency' : 'monitors.status.' . $currentStatus) ?></span>
-</div>
+<p class="form-hint"><?= e__('monitors.edit.intro') ?></p>
 
 <?php if ($isArchived): ?>
 	<div class="dashboard-system-warning archived-readonly-notice" role="status">
@@ -254,7 +248,7 @@ ob_start();
 		<form method="post" action="<?= e($base_url) ?>/monitors/check-in"<?= !empty($monitor['location_check_in_enabled']) ? ' ' . check_in_location_attributes($locationReverseGeocodeUrl, $locale) : '' ?>>
 			<?= csrf_field() ?><input type="hidden" name="monitor_id" value="<?= (int)$monitor['id'] ?>"><input type="hidden" name="redirect" value="/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=overview">
 			<?php if (!empty($monitor['location_check_in_enabled'])): ?><?php require __DIR__ . '/../partials/check-in-location.php'; ?><?php endif; ?>
-			<button type="submit" class="btn-primary"><?= e__('monitors.check_in.submit') ?></button>
+			<button type="submit" class="btn-primary btn-check-in"><span class="check-in-button-icon" aria-hidden="true">✓</span><span><?= e__('monitors.check_in.submit') ?></span></button>
 		</form>
 		<?php endif; ?>
 		<div class="activation-card">

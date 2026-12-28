@@ -8,6 +8,6 @@ After release, review delivery history and revoke portal access if necessary. St
 
 ## Related topics
 
-- [Open your private documents](../../../getting-started/portal.md)
+- [What do recipients receive?](../../../getting-started/recipients.md)
 - [Emergency stop](../../../getting-started/stop.md)
 - [Share files and text documents](../documents/sharing.md)

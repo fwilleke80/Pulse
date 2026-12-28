@@ -8,6 +8,6 @@ Prüfe nach der Freigabe den Versandverlauf und widerrufe bei Bedarf den Portalz
 
 ## Verwandte Themen
 
-- [Private Dokumente öffnen](../../../getting-started/portal.md)
+- [Was erhalten Empfänger?](../../../getting-started/recipients.md)
 - [Notstopp](../../../getting-started/stop.md)
 - [Dateien und Textdokumente teilen](../documents/sharing.md)

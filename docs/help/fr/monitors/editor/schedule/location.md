@@ -13,4 +13,4 @@ Les destinataires voient heures et précision dans le tableau. Ouvrir la carte c
 ## Voir aussi
 
 - [Voyager avec peu de réseau](../../../tutorials/travel.md)
-- [Ouvrir vos documents privés](../../../getting-started/portal.md)
+- [Que reçoivent les destinataires ?](../../../getting-started/recipients.md)

@@ -1,4 +1,4 @@
-# Empfängerportal einrichten
+# Was Empfänger sehen
 
 Öffne die Vorschau aus Sicht des Empfängers. Eine persönliche Nachricht ersetzt für ihn die Vorgabe. Die Vorschau erfordert deine Sitzung und versendet keine Einladung.
 
@@ -10,4 +10,4 @@ Die Vorschau öffnet sich in einem neuen Tab. Downloads und endgültiges Schlie�
 
 ## Verwandte Themen
 
-- [Private Dokumente öffnen](../../../../getting-started/portal.md)
+- [Was erhalten Empfänger?](../../../../getting-started/recipients.md)

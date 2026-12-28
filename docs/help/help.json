@@ -1,6 +1,7 @@
 {
   "defaultLanguage": "en",
   "languages": ["en", "de", "fr", "it"],
+  "contextOnly": ["getting-started/respond", "getting-started/portal"],
   "permissions": {
     "/": "authenticated",
     "getting-started": "public",
@@ -10,7 +11,7 @@
   },
   "order": {
     "/": ["getting-started", "dashboard", "monitors", "contacts", "profile", "administration", "tutorials", "troubleshooting", "glossary"],
-    "getting-started": ["welcome", "registration", "signin", "quick", "respond", "portal", "stop", "about"],
+    "getting-started": ["welcome", "uses", "workflow", "monitors", "check-ins", "contacts", "safety-contacts", "recipients", "documents", "missed", "limits", "setup", "registration", "signin", "quick", "stop", "about"],
     "dashboard": ["status", "check-in", "activity"],
     "monitors": ["create", "editor", "archive"],
     "monitors/editor": ["overview", "basic", "schedule", "documents", "recipients", "safety", "messages"],

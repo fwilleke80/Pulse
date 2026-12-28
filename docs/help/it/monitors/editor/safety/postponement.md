@@ -8,6 +8,6 @@ Scegli persone che senti regolarmente e almeno un indirizzo per ciascuna. Due co
 
 ## Argomenti correlati
 
-- [Rispondere come contatto di sicurezza](../../../getting-started/respond.md)
+- [Il ruolo dei contatti di sicurezza](../../../getting-started/safety-contacts.md)
 - [Prepararsi a un’emergenza personale](../../../tutorials/personal.md)
 - [Arresto di emergenza](../../../getting-started/stop.md)

@@ -258,3 +258,42 @@
 	max-height: 78dvh;
 	overflow-y: auto;
 }
+
+[data-local-help] summary
+{
+	cursor: pointer;
+	color: var(--primary);
+}
+[data-local-help] summary::-webkit-details-marker
+{
+	display: none;
+}
+.page-heading:has([data-local-help][open])
+{
+	flex-wrap: wrap;
+}
+[data-local-help][open]
+{
+	flex-basis: 100%;
+}
+.help-tools [data-close]:only-child
+{
+	margin-inline-start: auto;
+}
+.portal-help
+{
+	display: flex;
+	justify-content: flex-end;
+	width: 100%;
+	margin-bottom: .75rem;
+}
+.portal-help summary
+{
+	display: flex;
+	width: fit-content;
+	margin-inline-start: auto;
+}
+.portal-help article
+{
+	text-align: start;
+}

@@ -8,6 +8,6 @@ Dopo l’invio controlla la cronologia e revoca gli accessi al portale se necess
 
 ## Argomenti correlati
 
-- [Aprire i documenti privati](../../../getting-started/portal.md)
+- [Cosa ricevono i destinatari?](../../../getting-started/recipients.md)
 - [Arresto di emergenza](../../../getting-started/stop.md)
 - [Condividere file e testi](../documents/sharing.md)

@@ -13,4 +13,4 @@ I destinatari vedono orari e precisione nella tabella. Aprire la mappa carica le
 ## Argomenti correlati
 
 - [Viaggiare con poca copertura](../../../tutorials/travel.md)
-- [Aprire i documenti privati](../../../getting-started/portal.md)
+- [Cosa ricevono i destinatari?](../../../getting-started/recipients.md)

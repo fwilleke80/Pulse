@@ -68,6 +68,33 @@
 		panel.close();
 	});
 
+	panel.querySelector('[data-close]').onclick = () => panel.close();
+	panel.addEventListener('close', () =>
+	{
+		pressedOutside = false;
+		request?.abort();
+		request = null;
+		body.replaceChildren();
+		opener?.focus({ preventScroll: true });
+	});
+
+	// Guests can read the supplied article only. Native details remains usable without scripts.
+	if (!full)
+	{
+		const local = document.querySelector('[data-local-help]');
+		if (!local) return;
+		opener = local.querySelector('summary');
+		opener.addEventListener('click', event =>
+		{
+			event.preventDefault();
+			body.replaceChildren(local.querySelector('article').cloneNode(true));
+			panel.showModal();
+			body.scrollTop = 0;
+			body.focus({ preventScroll: true });
+		});
+		return;
+	}
+
 	/** @brief Discard stale responses and never inject a login page or a redirect. */
 	async function navigate(url, position = null)
 	{
@@ -139,13 +166,4 @@
 	});
 	back.onclick = () => navigate(new URL(entries[index - 1]), index - 1);
 	forward.onclick = () => navigate(new URL(entries[index + 1]), index + 1);
-	panel.querySelector('[data-close]').onclick = () => panel.close();
-	panel.addEventListener('close', () =>
-	{
-		pressedOutside = false;
-		request?.abort();
-		request = null;
-		body.replaceChildren();
-		opener?.focus({ preventScroll: true });
-	});
 })();

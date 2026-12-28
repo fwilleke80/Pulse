@@ -1,4 +1,4 @@
-# Impostazioni del portale
+# Cosa vedono i destinatari
 
 Visualizza il portale come lo vedrà il destinatario. Un messaggio personale sostituisce il testo predefinito per questa persona. L’anteprima richiede la tua sessione e non invia inviti.
 
@@ -10,4 +10,4 @@ L’anteprima si apre in una nuova scheda. Download e chiusura definitiva sono d
 
 ## Argomenti correlati
 
-- [Aprire i documenti privati](../../../../getting-started/portal.md)
+- [Cosa ricevono i destinatari?](../../../../getting-started/recipients.md)

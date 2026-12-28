@@ -21,6 +21,9 @@ async function testHelp()
 	const panel = document.querySelector('[data-help-panel]');
 	const link = document.querySelector('.page-heading [data-help-open]');
 	const input = document.querySelector('#name');
+	const checkIn = document.querySelector('form[action="/monitors/check-in"] .btn-check-in');
+	assert.equal(checkIn.querySelector('.check-in-button-icon').textContent, '✓');
+	assert.equal(checkIn.form.elements.monitor_id.value, '8');
 	input.value = 'Draft';
 	panel.showModal = () => panel.setAttribute('open', '');
 	panel.close = () =>
@@ -111,3 +114,33 @@ testHelp().catch(error =>
 	console.error(error);
 	process.exitCode = 1;
 });
+
+/** @brief Local help opens without requesting a topic or exposing navigation. */
+function testLocalHelp()
+{
+	const dom = new JSDOM(
+		'<details data-local-help><summary>Help</summary><article>Portal</article></details>' +
+		'<dialog data-help-panel><button data-close></button><div class="help-scroll"></div></dialog>',
+		{ runScripts: 'outside-only' });
+	const { window } = dom;
+	const panel = window.document.querySelector('dialog');
+	const summary = window.document.querySelector('summary');
+	let requests = 0;
+	window.fetch = () => ++requests;
+	panel.showModal = () => panel.open = true;
+	panel.close = () =>
+	{
+		panel.open = false;
+		panel.dispatchEvent(new window.Event('close'));
+	};
+	window.eval(fs.readFileSync(path.join(__dirname, '../public/assets/help.js'), 'utf8'));
+	summary.click();
+	assert.equal(panel.open, true);
+	assert.equal(panel.textContent, 'Portal');
+	assert.equal(requests, 0);
+	panel.querySelector('button').click();
+	assert.equal(panel.open, false);
+	assert.equal(window.document.activeElement, summary);
+	window.close();
+}
+testLocalHelp();

@@ -133,7 +133,6 @@ This link stops only the named monitor and revokes its recipient portals. The Da
 	'contacts.add.name' => 'Name',
 	'contacts.add.email' => 'Email',
 	'contacts.notification_language' => 'Pulse interface language',
-	'contacts.notification_language_hint' => 'Pulse uses this language for pages this contact opens, such as safety confirmation and the recipient portal. It also controls Pulse-authored mail to this contact, such as portal access codes, and selects built-in fallback text for safety-contact and recipient notifications.',
 	'contacts.add.cell_phone' => 'Cell phone',
 	'contacts.add.notes' => 'Notes',
 	'contacts.add.submit' => 'Create contact',

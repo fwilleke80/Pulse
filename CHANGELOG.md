@@ -1,3 +1,10 @@
+## 1.6.3 - 2026-12-28
+
+- Explain monitors, check-ins, safety contacts, recipients and documents from the owner's perspective in all four languages.
+- Restrict help on public pages to the current task. Require sign-in for the help browser, search and direct topic URLs.
+- Place Portal Help above the centered heading. Match the single-monitor check-in button to the green dashboard action. Remove the duplicate status badge and contact language hint.
+- No database or monitoring changes.
+
 ## 1.6.2 - 2026-12-28
 
 - Discover help chapters from folders and index.md files. Resolve Markdown links within the authorized tree. Keep language fallback, contextual targets and old topic links.

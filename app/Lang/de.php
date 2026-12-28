@@ -133,7 +133,6 @@ Dieser Link stoppt nur den genannten Monitor und sperrt dessen Empfängerportale
 	'contacts.add.name' => 'Name',
 	'contacts.add.email' => 'E-Mail',
 	'contacts.notification_language' => 'Pulse-Oberflächensprache',
-	'contacts.notification_language_hint' => 'Pulse verwendet diese Sprache für Seiten, die dieser Kontakt öffnet, etwa die Sicherheitsbestätigung und das Empfängerportal. Sie steuert außerdem von Pulse verfasste E-Mails an diesen Kontakt, etwa Portal-Zugangscodes, und wählt die eingebauten Standardtexte für Sicherheitskontakt- und Empfängerbenachrichtigungen.',
 	'contacts.add.cell_phone' => 'Handy',
 	'contacts.add.notes' => 'Notizen',
 	'contacts.add.submit' => 'Kontakt erstellen',

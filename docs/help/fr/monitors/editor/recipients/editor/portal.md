@@ -1,4 +1,4 @@
-# Réglages du portail destinataire
+# Ce que voient les destinataires
 
 Prévisualisez le portail pour cette personne. Un message personnel remplace le texte par défaut pour elle seule. L’aperçu exige votre session et n’envoie aucune invitation.
 
@@ -10,4 +10,4 @@ L’aperçu s’ouvre dans un nouvel onglet. Le téléchargement et la fermeture
 
 ## Voir aussi
 
-- [Ouvrir vos documents privés](../../../../getting-started/portal.md)
+- [Que reçoivent les destinataires ?](../../../../getting-started/recipients.md)

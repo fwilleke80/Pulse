@@ -588,14 +588,42 @@ function pulse_help_library(string $locale, ?array $user): \Pulse\Services\HelpL
 		}, json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/config/help.json'), true, 512, JSON_THROW_ON_ERROR));
 }
 
+/** @brief Render only the fixed help text selected by the page. */
+function pulse_local_help(\Pulse\Services\HelpLibrary $library, string $topic): string
+{
+	try
+	{
+		$article = $library->Page($topic, '')['article'];
+	}
+	catch (\Pulse\Core\NotFoundException)
+	{
+		return '';
+	}
+	$body = (new \Pulse\Core\MarkdownRenderer())->WithLinks($article['body'], static fn (string $url) => null);
+	return '<details data-local-help><summary class="help-context"><span aria-hidden="true">?</span> '
+		. e__('help.title') . '</summary><article class="help-reader help-page" lang="' . e($article['lang'])
+		. '"><h2>' . e($article['title']) . '</h2>' . $body . '</article></details>';
+}
+
 /** @brief A single contextual link, usable before JavaScript runs and without page parameters. */
 function pulse_heading(string $title, string $page, string $locale, ?array $user, string $tab = ''): string
 {
-	$topics = pulse_help_library($locale, $user)->Context($page);
+	$library = pulse_help_library($locale, $user);
+	$topics = $library->Context($page);
 	$topic = $topics[$tab] ?? $topics['default'] ?? null;
 	$html = '<div class="page-heading"><h1>' . e($title) . '</h1>';
 	if ($topic !== null)
 	{
+		// Public pages embed one fixed article. No token, user input or browser route is needed.
+		if ($user === null || $page === 'restricted' || str_starts_with($page, 'portal.') || str_starts_with($page, 'safety.'))
+		{
+			$help = pulse_local_help($library, $topic);
+			if (str_starts_with($page, 'portal.'))
+			{
+				return '<div class="portal-help">' . $help . '</div><h1>' . e($title) . '</h1>';
+			}
+			return $html . $help . '</div>';
+		}
 		$url = '/help?topic=' . rawurlencode($topic) . '&lang=' . rawurlencode($locale);
 		$html .= '<a class="help-context" data-help-open href="' . e($url)
 			. '" data-help-tabs="' . e(json_encode($topics, JSON_THROW_ON_ERROR))

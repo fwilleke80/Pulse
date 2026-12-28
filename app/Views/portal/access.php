@@ -62,9 +62,11 @@ ob_start();
 	</section>
 <?php endif; ?>
 
+<?php $portalHelp = pulse_help_library($locale, $currentUser ?? null); ?>
+<div class="portal-help"><?= pulse_local_help($portalHelp, $portalHelp->Context('portal.access')['default']) ?></div>
 <header class="portal-delivery-hero">
 	<p class="portal-delivery-eyebrow"><?= e__('portal.access.eyebrow') ?></p>
-	<?= pulse_heading(__('portal.access.heading_owner', ['owner' => (string)$delivery['owner_name']]), 'portal.access', $locale, $currentUser ?? null) ?>
+	<h1><?= e__('portal.access.heading_owner', ['owner' => (string)$delivery['owner_name']]) ?></h1>
 	<p class="portal-delivery-intro"><?= nl2br(e($portalIntro)) ?></p>
 	<?php if (!empty($delivery['portal_expires_at'])): ?>
 		<p class="portal-availability-note"><?= e__('portal.access.available_until', ['date' => format_datetime((string)$delivery['portal_expires_at'])]) ?></p>

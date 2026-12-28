@@ -1,5 +1,7 @@
 # Account security
 
+Set up a second way to sign in while you still have your current device.
+
 Register a passkey on a device you carry. Test it in a second browser window before removing an older passkey.
 
 For TOTP, scan the QR code with an authenticator app and confirm the current code. Store recovery codes separately from your phone.

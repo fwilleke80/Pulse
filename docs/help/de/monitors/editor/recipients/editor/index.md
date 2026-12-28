@@ -1,5 +1,7 @@
 # Empfänger bearbeiten
 
+Hier passt du E-Mail, Portal und Dokumente für eine einzelne Person an. Die Inhalte für andere bleiben unverändert.
+
 Prüfe Kontakt, Adressen, Sprache und Zuordnung zum Monitor. Einstellungen können erhalten bleiben, auch wenn der Kontakt gerade nicht für den Versand ausgewählt ist.
 
 Prüfe E-Mail, Portal und Dokumente einzeln. Im Verlauf siehst du frühere Zustellungen. Kehre zum Monitor zurück, um Empfänger zu vergleichen.
@@ -9,9 +11,9 @@ Prüfe E-Mail, Portal und Dokumente einzeln. Im Verlauf siehst du frühere Zuste
 ## Inhalt
 
 - [Benachrichtigungs-E-Mail](notification.md)
-- [Empfängerportal einrichten](portal.md)
+- [Was Empfänger sehen](portal.md)
 - [Dokumente zuordnen](documents.md)
-- [Versandverlauf](history.md)
+- [Versand und Zugriffe prüfen](history.md)
 
 <!-- related -->
 

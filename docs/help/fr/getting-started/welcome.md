@@ -1,12 +1,5 @@
-# Comment fonctionne Pulse
+# Qu’est-ce que Pulse ?
 
-Un moniteur vous demande régulièrement de donner signe de vie. Si vous oubliez, Pulse vous envoie un rappel. Sans réponse, Pulse peut prévenir les personnes de votre choix.
+Pulse vous permet de laisser des consignes à des personnes de confiance si vous ne pouvez plus les joindre. Vous rédigez les messages, choisissez les destinataires et décidez du délai avant l’envoi.
 
-Vous avez reçu un e-mail ? Un **contact de sécurité** peut reporter une notification. Un **destinataire** reçoit un message ou un accès aux documents. Aucun compte Pulse n’est nécessaire.
-
-<!-- related -->
-
-## Voir aussi
-
-- [Inscription et invitations](registration.md)
-- [Créer votre premier moniteur](../tutorials/first-monitor.md)
+Une **validation** régulière indique à Pulse que vous pouvez toujours répondre. Tant que vous validez à temps, vous gardez vos messages et documents pour vous. Si vous manquez une échéance, Pulse essaie d’abord de vous joindre.

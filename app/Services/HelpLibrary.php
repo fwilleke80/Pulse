@@ -152,6 +152,19 @@ final class HelpLibrary
 		}
 	}
 
+	/** @brief Context-only pages remain subject to normal permissions but are outside the manual. */
+	private function ContextOnly(string $id): bool
+	{
+		foreach ($this->manifest['contextOnly'] ?? [] as $prefix)
+		{
+			if ($id === $prefix || str_starts_with($id, $prefix . '/'))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** @brief Resolve a relative Markdown destination without opening user-supplied paths. */
 	public function Resolve(string $from, string $target): ?string
 	{
@@ -175,7 +188,8 @@ final class HelpLibrary
 				$parts[] = $part;
 			}
 		}
-		return $this->files[implode('/', $parts)] ?? null;
+		$targetId = $this->files[implode('/', $parts)] ?? null;
+		return $targetId !== null && !$this->ContextOnly($targetId) ? $targetId : null;
 	}
 
 	/** @brief Resolve legacy IDs only against already authorized articles. */
@@ -193,8 +207,13 @@ final class HelpLibrary
 		$links = $children = $results = $crumbs = $related = $neighbors = [];
 		$terms = preg_split('/\s+/u', self::Fold($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 		$article = $this->nodes[$id] ?? null;
+		$contextOnly = $this->ContextOnly($id);
 		foreach ($this->nodes as $key => $node)
 		{
+			if ($contextOnly || $this->ContextOnly($key))
+			{
+				continue;
+			}
 			$links[$key] = $node['title'];
 			$children[$node['parent']][] = $key;
 			if (!$terms)
@@ -216,14 +235,13 @@ final class HelpLibrary
 			$results[$key] = $score;
 		}
 		arsort($results);
-		if ($article)
+		if ($article && !$contextOnly)
 		{
 			for ($ancestor = $article['parent']; $ancestor !== ''; $ancestor = $this->nodes[$ancestor]['parent'])
 			{
 				array_unshift($crumbs, $ancestor);
 			}
 			preg_match_all('/\]\(([^)]+\.md)\)/', $article['related'], $matches);
-			unset($article['related']);
 			foreach ($matches[1] as $target)
 			{
 				$key = $this->Resolve($id, $target);
@@ -243,7 +261,11 @@ final class HelpLibrary
 				}
 			}
 		}
-		return compact('article', 'related', 'neighbors', 'links', 'children', 'crumbs', 'query', 'results');
+		if ($article !== null)
+		{
+			unset($article['related']);
+		}
+		return compact('contextOnly', 'article', 'related', 'neighbors', 'links', 'children', 'crumbs', 'query', 'results');
 	}
 
 	/** @brief Normalize accents, case and punctuation for local full-text matching. */

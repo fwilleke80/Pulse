@@ -13,4 +13,4 @@ Recipients can read time and accuracy in the table before opening the map. Openi
 ## Related topics
 
 - [Plan a trip with limited reception](../../../tutorials/travel.md)
-- [Open your private documents](../../../getting-started/portal.md)
+- [What do recipients receive?](../../../getting-started/recipients.md)

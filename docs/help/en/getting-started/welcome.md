@@ -1,12 +1,5 @@
-# How Pulse works
+# What is Pulse?
 
-A monitor asks you to check in regularly. If you miss a check-in, Pulse reminds you. If you still don’t respond, it can contact people you chose.
+Pulse gives you a way to leave instructions for people you trust in case you become unable to reach them. You write the messages, choose who should receive them and decide how long Pulse should wait before sending them.
 
-Got an email? A **safety contact** can delay a notification. A **recipient** receives a message or access to documents. Neither role requires a Pulse account.
-
-<!-- related -->
-
-## Related topics
-
-- [Registration and invitations](registration.md)
-- [Create your first monitor](../tutorials/first-monitor.md)
+You check in regularly to tell Pulse you can still respond. As long as you keep checking in on time, your messages and documents stay with you. If you miss a check-in, Pulse tries to reach you first.

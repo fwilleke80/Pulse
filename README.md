@@ -1,3 +1,7 @@
+## Pulse 1.6.3 — Help for owners and visitors
+
+Start with [Getting started](docs/help/en/getting-started/index.md) to plan your first monitor. Sign in to browse the manual. Visitors get instructions for their current task directly on the page.
+
 ## Pulse 1.6.2 — Offline and in-app help
 
 Open the [manual in your language](docs/help/README.md) directly in a Markdown reader. The same chapters supply contextual help. See [documentation during upgrades](docs/INSTALLATION.md#documentation-during-upgrades) for the transition from older installers.

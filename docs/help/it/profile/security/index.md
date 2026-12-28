@@ -1,5 +1,7 @@
 # Sicurezza dell’account
 
+Prepara un secondo modo per accedere finché hai ancora il dispositivo attuale.
+
 Registra una passkey su un dispositivo che porti con te. Provala in un’altra finestra prima di rimuovere quella vecchia.
 
 Per TOTP scansiona il codice QR con un’app di autenticazione e conferma il codice corrente. Conserva i codici di recupero separatamente dal telefono.

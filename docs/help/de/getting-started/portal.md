@@ -7,10 +7,3 @@ Lade alles Wichtige herunter, bevor du den **Zugang endgültig schließt**. Du k
 Verwende den Code innerhalb von 30 Minuten. Er gilt einmal für diese Zustellung. Die Zahl der Anfragen ist begrenzt. Bei Widerruf oder Ablauf endet auch ein bereits geöffneter Zugang mit der nächsten Anfrage.
 
 Öffne die Vorschau zum Lesen oder Abspielen. Fehlt eine passende Vorschau, lade die Datei herunter. **Alle herunterladen** liefert ein ZIP der verfügbaren Dokumente. Beim Schließen bleiben die Originale erhalten.
-
-<!-- related -->
-
-## Verwandte Themen
-
-- [So funktioniert Pulse](welcome.md)
-- [Vor und nach der Freigabe](../monitors/editor/safety/release.md)

@@ -1,5 +1,7 @@
 # Monitor editor
 
+Use this page to decide when Pulse should act, who should hear from you and what each person needs.
+
 Start with Overview. Use Basic and Schedule for identity and timing. Documents and Recipients determine who can receive which files. Safety & escalation determines when they are notified. Messages & content controls what they read.
 
 Save changes before leaving. Follow warning links to the affected field and language. Archived monitors are read-only.

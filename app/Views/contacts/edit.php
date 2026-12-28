@@ -60,7 +60,6 @@ $addresses = \Pulse\Core\EmailAddressCollection::FromRow($contact);
 			</option>
 		<?php endforeach; ?>
 	</select>
-	<small><?= e__('contacts.notification_language_hint') ?></small>
 
 	<label for="cell_phone"><?= e__('contacts.edit.cell_phone') ?></label>
 	<input

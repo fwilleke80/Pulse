@@ -1,4 +1,4 @@
-# Recipient portal settings
+# What recipients see
 
 Preview the portal as this person will see it. Use a personal message to replace the monitor default for this recipient. The preview requires your session and sends no invitation.
 
@@ -10,4 +10,4 @@ The preview opens in a new tab. Downloads and permanent closure are disabled the
 
 ## Related topics
 
-- [Open your private documents](../../../../getting-started/portal.md)
+- [What do recipients receive?](../../../../getting-started/recipients.md)

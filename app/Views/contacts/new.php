@@ -40,7 +40,6 @@ ob_start();
 			</option>
 		<?php endforeach; ?>
 	</select>
-	<small><?= e__('contacts.notification_language_hint') ?></small>
 	<label for="cell_phone"><?= e__('contacts.add.cell_phone') ?></label>
 	<input type="text" id="cell_phone" name="cell_phone">
 	<label for="notes"><?= e__('contacts.add.notes') ?></label>

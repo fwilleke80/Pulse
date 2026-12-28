@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 $assetVersion = trim((string)$appVersion) !== '' ? (string)$appVersion : 'unversioned';
 $portalPreview = !empty($portalPreview);
+$localHelp = empty($isAuthenticated) || !empty($requiredAccountAction) || str_contains($content, 'data-local-help');
 $versionLabel = trim((string)$appVersion) !== ''
 	? 'v' . (string)$appVersion
 	: __('footer.version_unavailable');
@@ -57,7 +58,7 @@ $versionLabel = trim((string)$appVersion) !== ''
 	<?php else: ?>
 	<a href="<?= e($base_url . $requiredAccountAction) ?>"><?= e__('nav.profile') ?></a>
 	<?php endif; ?>
-	<a href="/help" rel="noreferrer"><?= e__('help.title') ?></a>
+	<?php if (!$localHelp): ?><a href="/help" rel="noreferrer"><?= e__('help.title') ?></a><?php endif; ?>
 	<form method="post" action="<?= e($base_url) ?>/logout" class="nav-form">
 		<?= csrf_field() ?>
 		<button type="submit" class="nav-link-button"><?= e__('nav.logout') ?></button>
@@ -100,7 +101,6 @@ $versionLabel = trim((string)$appVersion) !== ''
 				<noscript><button type="submit" class="button button-secondary button-small"><?= e__('actions.save') ?></button></noscript>
 			</form>
 		<?php endif; ?>
-		<?php if (empty($isAuthenticated)): ?><a href="/help?lang=<?= e($locale) ?>" rel="noreferrer"><?= e__('help.title') ?></a><?php endif; ?>
 		<a href="<?= e($base_url) ?>/about"><?= e__('footer.about') ?></a>
 		<a href="<?= e($base_url) ?>/imprint"><?= e__('footer.imprint') ?></a>
 	</nav>

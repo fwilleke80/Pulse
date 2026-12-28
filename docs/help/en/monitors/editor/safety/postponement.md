@@ -8,6 +8,6 @@ Choose people who regularly hear from you. Select at least one address each. If 
 
 ## Related topics
 
-- [Reply as a safety contact](../../../getting-started/respond.md)
+- [How safety contacts work](../../../getting-started/safety-contacts.md)
 - [Plan for a personal emergency](../../../tutorials/personal.md)
 - [Emergency stop](../../../getting-started/stop.md)

@@ -175,7 +175,7 @@ if (is_array($gateUser))
 			$allowedPost = array_merge($allowedPost, ['/security/totp/setup', '/security/totp/confirm',
 				'/security/totp/cancel', '/security/totp/recovery/acknowledge']);
 		}
-		$allowed = ($request->Method() === 'GET' && in_array($request->Path(), ['/profile', '/help'], true))
+		$allowed = ($request->Method() === 'GET' && $request->Path() === '/profile')
 			|| ($request->Method() === 'POST' && in_array($request->Path(), $allowedPost, true));
 		if (!$allowed)
 		{
@@ -359,6 +359,10 @@ $router->Post('/emergency-stop/reactivate', [$emergencyStopController, 'Reactiva
 // Authorize each request independently, including direct links and panel requests.
 $router->Get('/help', static function () use ($request, $container, $view, $gateUser, $requiredAccountAction, $markdownRenderer): string
 {
+	if (!is_array($gateUser) || $requiredAccountAction !== null)
+	{
+		throw new NotFoundException();
+	}
 	$language = $request->QueryString('lang');
 	if (!in_array($language, $container['languageCatalog']->Locales(), true))
 	{
@@ -367,7 +371,7 @@ $router->Get('/help', static function () use ($request, $container, $view, $gate
 	setTranslator(new \Pulse\Core\Translator(dirname(__DIR__) . '/app/Lang', $language));
 	$parameters = array_filter(['topic' => $request->QueryString('topic'), 'q' => $request->QueryString('q', 512)], 'strlen');
 	$view->SetGlobals(['locale' => $language, 'currentTarget' => '/help?' . http_build_query($parameters)], true);
-	$library = pulse_help_library($language, $requiredAccountAction === null ? $gateUser : null);
+	$library = pulse_help_library($language, $gateUser);
 	return (new \Pulse\Controllers\HelpController($view, $request, $markdownRenderer, $library))->Show();
 });
 $router->Get('/about', [$homeController, 'About']);

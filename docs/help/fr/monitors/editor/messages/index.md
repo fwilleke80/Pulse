@@ -1,5 +1,7 @@
 # Messages et contenu
 
+Aidez vos proches à reconnaître votre message et à comprendre ce que vous attendez d’eux.
+
 Choisissez d’abord le public. Vos modèles couvrent échéance et rappels. Les destinataires et contacts de sécurité ont leurs propres versions linguistiques. Vérifiez objets, textes et alertes sur les champs manquants.
 
 Le portail comprend une introduction commune et un message personnel par défaut. Les textes individuels ont priorité. Choisissez un accès sans échéance, une durée proposée ou un nombre de jours.

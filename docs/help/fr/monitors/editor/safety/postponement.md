@@ -8,6 +8,6 @@ Choisissez des personnes avec qui vous échangez régulièrement et au moins une
 
 ## Voir aussi
 
-- [Répondre comme contact de sécurité](../../../getting-started/respond.md)
+- [Le rôle des contacts de sécurité](../../../getting-started/safety-contacts.md)
 - [Prévoir une urgence personnelle](../../../tutorials/personal.md)
 - [Arrêt d’urgence](../../../getting-started/stop.md)

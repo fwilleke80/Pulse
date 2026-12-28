@@ -131,7 +131,6 @@ Ce lien ouvre une page de confirmation sans exécuter immédiatement l’arrêt.
 	'contacts.add.name' => 'Nom',
 	'contacts.add.email' => 'E-mail',
 	'contacts.notification_language' => 'Langue de l’interface Pulse',
-	'contacts.notification_language_hint' => 'Pulse utilise cette langue pour les pages ouvertes par ce contact, comme la confirmation de sécurité et le portail destinataire. Elle contrôle aussi les e-mails rédigés par Pulse pour ce contact, tels que les codes d’accès au portail, et sélectionne les textes de secours intégrés pour les notifications de sécurité et de destinataire.',
 	'contacts.add.cell_phone' => 'Téléphone portable',
 	'contacts.add.notes' => 'Notes',
 	'contacts.add.submit' => 'Créer le contact',
