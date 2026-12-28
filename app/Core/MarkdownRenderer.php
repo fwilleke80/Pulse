@@ -20,6 +20,16 @@ namespace Pulse\Core;
  */
 final class MarkdownRenderer
 {
+	private ?\Closure $resolveLink = null;
+
+	/** @brief Limit local link rewriting to this document, including nested Markdown blocks. */
+	public function WithLinks(string $markdown, \Closure $resolve): string
+	{
+		$renderer = clone $this;
+		$renderer->resolveLink = $resolve;
+		return $renderer->ToHtml($markdown);
+	}
+
 	/** @brief Renders Markdown for normal Pulse web pages. */
 	public function ToHtml(string $markdown): string
 	{
@@ -238,6 +248,14 @@ final class MarkdownRenderer
 			{
 				$url = html_entity_decode((string)$match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
+				if ($this->resolveLink !== null && !preg_match('~^(https?://|mailto:)~i', $url))
+				{
+					$url = ($this->resolveLink)($url);
+					if ($url === null)
+					{
+						return '';
+					}
+				}
 				if (!$this->IsSafeUrl($url))
 				{
 					return (string)$match[1];

@@ -139,11 +139,11 @@ final class PasskeyQuickCheckInSourceTest extends TestCase
 	{
 		$root = dirname(__DIR__, 2);
 		$readme = (string)file_get_contents($root . '/README.md');
-		$userGuide = (string)file_get_contents($root . '/docs/USER_GUIDE.md');
+		$passkeyHelp = (string)file_get_contents($root . '/docs/help/en/profile/security/passkeys.md');
 		$profile = (string)file_get_contents($root . '/app/Views/profile/index.php');
 
 		self::assertStringContainsString('lowest-effort way to perform routine check-ins', $readme);
-		self::assertStringContainsString('may be synchronized automatically', $userGuide);
+		self::assertStringContainsString('may be synchronized automatically', $passkeyHelp);
 		self::assertStringContainsString("security.passkeys.device_hint", $profile);
 	}
 

@@ -1,10 +1,14 @@
+## Pulse 1.6.2 — Offline and in-app help
+
+Open the [manual in your language](docs/help/README.md) directly in a Markdown reader. The same chapters supply contextual help. See [documentation during upgrades](docs/INSTALLATION.md#documentation-during-upgrades) for the transition from older installers.
+
 ## Pulse 1.6.1 — Help by page and task
 
 Use the Help button beside a heading for the current page or tab. Click outside the panel or press Escape to return. The main Help link opens the searchable chapter tree. The [offline help index](docs/help/README.md) includes all roles and languages. No database changes.
 
 ## Pulse 1.6.0 — Help
 
-Choose **Help** to browse or search. Use **? Help** on a page or tab to read without leaving your work. The [offline help index](docs/help/README.md) includes English, German, French and Italian articles for all roles. The full guides remain available for reference.
+Choose **Help** to browse or search. Use **? Help** on a page or tab to read without leaving your work. The [offline help index](docs/help/README.md) includes English, German, French and Italian articles for all roles.
 
 ## Pulse 1.5.12 — Regression test maintenance
 
@@ -139,7 +143,7 @@ A useful first rehearsal is deliberately small:
 6. Verify a successful SMTP test and cron run.
 7. Rehearse the flow with non-sensitive test addresses before relying on Pulse for a consequential monitor.
 
-The [User guide](docs/USER_GUIDE.md) explains the interface and lifecycle. The [Monitor tutorial](docs/MONITOR_TUTORIAL.md) gives example timings and rehearsal guidance.
+The [User guide](docs/help/en/index.md) explains the interface and lifecycle. The [Monitor tutorial](docs/help/en/tutorials/index.md) gives example timings and rehearsal guidance.
 
 ## Administration
 
@@ -192,8 +196,8 @@ In **Administration → Maintenance → Updates**, an administrator can upload a
 ## Documentation
 
 - [Installation and updates](docs/INSTALLATION.md)
-- [User guide](docs/USER_GUIDE.md)
-- [Monitor tutorial](docs/MONITOR_TUTORIAL.md)
+- [User guide](docs/help/en/index.md)
+- [Monitor tutorial](docs/help/en/tutorials/index.md)
 - [Security model](docs/SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Release audit guide](docs/AUDIT_GUIDE.md)

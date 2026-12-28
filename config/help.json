@@ -1,0 +1,206 @@
+{
+  "contexts": {
+    "account.register": {
+      "default": "getting-started/registration"
+    },
+    "account.confirm": {
+      "default": "getting-started/registration"
+    },
+    "portal.text-document": {
+      "default": "getting-started/portal"
+    },
+    "portal.document-unavailable": {
+      "default": "getting-started/portal"
+    },
+    "portal.index": {
+      "default": "getting-started/portal"
+    },
+    "portal.close-confirm": {
+      "default": "getting-started/portal"
+    },
+    "portal.access": {
+      "default": "getting-started/portal"
+    },
+    "portal.closed": {
+      "default": "getting-started/portal"
+    },
+    "portal.invalid": {
+      "default": "getting-started/portal"
+    },
+    "documents.editor": {
+      "default": "monitors/editor/documents/editor"
+    },
+    "home.dashboard": {
+      "default": "dashboard"
+    },
+    "home.activity": {
+      "default": "dashboard/activity"
+    },
+    "monitors.new": {
+      "default": "monitors/create"
+    },
+    "monitors.index": {
+      "default": "monitors"
+    },
+    "safety.result": {
+      "default": "getting-started/respond"
+    },
+    "safety.confirm": {
+      "default": "getting-started/respond"
+    },
+    "safety.invalid": {
+      "default": "getting-started/respond"
+    },
+    "contacts.new": {
+      "default": "contacts/editor"
+    },
+    "contacts.index": {
+      "default": "contacts"
+    },
+    "contacts.edit": {
+      "default": "contacts/editor"
+    },
+    "emergency.result": {
+      "default": "getting-started/stop"
+    },
+    "emergency.confirm": {
+      "default": "getting-started/stop"
+    },
+    "auth.login": {
+      "default": "getting-started/signin"
+    },
+    "auth.totp": {
+      "default": "getting-started/signin"
+    },
+    "security.quick-checkin": {
+      "default": "getting-started/quick"
+    },
+    "security.quick-checkin-success": {
+      "default": "getting-started/quick"
+    },
+    "security.quick-checkin-invalid": {
+      "default": "getting-started/quick"
+    },
+    "administration.users.index": {
+      "default": "administration/accounts"
+    },
+    "administration.users.edit": {
+      "default": "administration/accounts/editor"
+    },
+    "static.about": {
+      "default": "getting-started/about"
+    },
+    "static.imprint": {
+      "default": "getting-started/about"
+    },
+    "restricted": {
+      "default": "getting-started/signin"
+    },
+    "monitors.edit": {
+      "default": "monitors/editor",
+      "overview": "monitors/editor/overview",
+      "details": "monitors/editor/basic",
+      "schedule": "monitors/editor/schedule",
+      "documents": "monitors/editor/documents",
+      "recipients": "monitors/editor/recipients",
+      "escalation": "monitors/editor/safety",
+      "messages": "monitors/editor/messages"
+    },
+    "recipients.edit": {
+      "default": "monitors/editor/recipients/editor",
+      "overview": "monitors/editor/recipients/editor",
+      "notification": "monitors/editor/recipients/editor/notification",
+      "portal": "monitors/editor/recipients/editor/portal",
+      "documents": "monitors/editor/recipients/editor/documents",
+      "history": "monitors/editor/recipients/editor/history"
+    },
+    "profile.index": {
+      "default": "profile",
+      "profile": "profile",
+      "security": "profile/security",
+      "password": "profile/password"
+    },
+    "administration.index": {
+      "default": "administration",
+      "overview": "administration",
+      "backups": "administration/maintenance/backup",
+      "updates": "administration/maintenance/updates",
+      "logs": "administration/maintenance/logs",
+      "general": "administration/configuration/general",
+      "security": "administration/configuration/security",
+      "files": "administration/configuration/files",
+      "cron": "administration/configuration/cron",
+      "mail": "administration/configuration/mail"
+    }
+  },
+  "aliases": {
+    "start": "getting-started",
+    "welcome": "getting-started/welcome",
+    "registration": "getting-started/registration",
+    "signin": "getting-started/signin",
+    "quick": "getting-started/quick",
+    "respond": "getting-started/respond",
+    "portal": "getting-started/portal",
+    "stop": "getting-started/stop",
+    "about": "getting-started/about",
+    "status": "dashboard/status",
+    "checkin": "dashboard/check-in",
+    "events": "dashboard/activity",
+    "activity": "dashboard/activity/history",
+    "create": "monitors/create",
+    "editor": "monitors/editor",
+    "overview": "monitors/editor/overview",
+    "basic": "monitors/editor/basic",
+    "planning": "monitors/editor/schedule",
+    "schedule": "monitors/editor/schedule/reminders",
+    "location": "monitors/editor/schedule/location",
+    "library": "monitors/editor/documents",
+    "documents": "monitors/editor/documents/sharing",
+    "document": "monitors/editor/documents/editor",
+    "markdown": "monitors/editor/documents/editor/markdown",
+    "people": "monitors/editor/recipients",
+    "recipients": "monitors/editor/recipients/assignments",
+    "recipient": "monitors/editor/recipients/editor",
+    "notification": "monitors/editor/recipients/editor/notification",
+    "settings": "monitors/editor/recipients/editor/portal",
+    "assign": "monitors/editor/recipients/editor/documents",
+    "history": "monitors/editor/recipients/editor/history",
+    "escalation": "monitors/editor/safety",
+    "safety": "monitors/editor/safety/postponement",
+    "release": "monitors/editor/safety/release",
+    "content": "monitors/editor/messages",
+    "messages": "monitors/editor/messages/notification",
+    "pause": "monitors/archive",
+    "addressbook": "contacts",
+    "contact": "contacts/editor",
+    "remove": "contacts/remove",
+    "personaldata": "profile/personal-data",
+    "email": "profile/email",
+    "password": "profile/password",
+    "security": "profile/security",
+    "passkeys": "profile/security/passkeys",
+    "totp": "profile/security/totp",
+    "recovery": "profile/security/recovery",
+    "configuration": "administration/configuration",
+    "general": "administration/configuration/general",
+    "sessions": "administration/configuration/security",
+    "files": "administration/configuration/files",
+    "outgoing": "administration/configuration/mail",
+    "mail": "administration/configuration/mail/smtp",
+    "cron": "administration/configuration/cron",
+    "accounts": "administration/accounts",
+    "account": "administration/accounts/editor",
+    "maintenance": "administration/maintenance",
+    "backup": "administration/maintenance/backup",
+    "updates": "administration/maintenance/updates",
+    "logs": "administration/maintenance/logs",
+    "diagnostics": "administration/maintenance/logs/delivery",
+    "first": "tutorials/first-monitor",
+    "personal": "tutorials/personal",
+    "travel": "tutorials/travel",
+    "test": "tutorials/rehearsal",
+    "trouble": "troubleshooting/reminders",
+    "access": "troubleshooting/access",
+    "delivery": "troubleshooting/delivery"
+  }
+}

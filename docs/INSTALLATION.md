@@ -271,7 +271,7 @@ Before creating a real consequential monitor:
 7. Create a test monitor and a harmless text document.
 8. Rehearse the expected notification path with test email addresses.
 
-See the [User guide](USER_GUIDE.md) and [Monitor tutorial](MONITOR_TUTORIAL.md).
+See the [User guide](help/en/index.md) and [Monitor tutorial](help/en/tutorials/index.md).
 
 ## Updating Pulse after 1.0
 
@@ -321,3 +321,11 @@ Administration → Maintenance → Backup & Restore allows complete manual backu
 Restoring replaces users and all Pulse database records, restores private uploads, and restores application secrets while retaining the destination database connection and server host settings. An emergency backup remains in `storage/rollbacks/`. Old sessions are invalidated. Sign in with the restored administrator credentials, review overdue schedules and pending mail, then use **Resume monitoring**. The web cron and `tools/pulse.php` job runner respect the maintenance lock; scheduled emails will not resume before explicit approval.
 
 PHP must have the Phar extension enabled and `storage/` must be writable. Web uploads remain subject to `upload_max_filesize`, `post_max_size`, and web-server request limits. For very large databases, broken installations or backup archives of a different Pulse version, a carefully planned CLI/server-side restoration may still be required. Test the full backup/restore cycle on a separate instance before relying on it.
+
+## Documentation during upgrades
+
+Pulse owns the complete docs directory. Keep local notes elsewhere. The updater included in 1.6.2 stages the new directory, preserves the existing tree beside the private rollback ZIP and restores it if installation fails. The application and storage directories must support directory renames. The web root must remain public/.
+
+An upgrade **to** 1.6.2 from 1.6.1 runs the old installer. It leaves obsolete files on disk. Pulse ignores the old flat help articles. The next update using the new installer replaces the whole directory automatically.
+
+For immediate cleanup after an older ZIP installer, optionally run `php tools/refresh_docs.php` in the installation root while the site is idle. This uses the installed manifest, checks the packaged documentation and saves the previous tree under storage/rollbacks. For manual source deployments, replace docs as a complete folder during maintenance.

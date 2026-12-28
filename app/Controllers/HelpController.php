@@ -31,7 +31,15 @@ final class HelpController
 		$query = $id === '' ? $this->request->QueryString('q', 512) : '';
 		$data = $this->library->Page($id, $query);
 		$data['panel'] = $this->request->QueryString('panel') === '1';
-		$data['html'] = $this->markdown->ToHtml($data['article']['body'] ?? '');
+		$article = $data['article'];
+		$data['html'] = $article === null ? '' : $this->markdown->WithLinks($article['body'],
+			function (string $target) use ($article): ?string
+			{
+				$topic = $this->library->Resolve($article['id'], $target);
+				return $topic === null ? null : '/help?' . http_build_query([
+					'lang' => $this->library->Language(), 'topic' => $topic,
+				]);
+			});
 		return $this->view->Render('help.index', $data);
 	}
 }

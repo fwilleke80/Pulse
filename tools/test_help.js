@@ -40,11 +40,11 @@ async function testHelp()
 	window.eval(fs.readFileSync(path.join(__dirname, '../public/assets/help.js'), 'utf8'));
 	const settle = () => new Promise(resolve => setImmediate(resolve));
 	assert.equal(document.querySelectorAll('[data-help-open]').length, 1);
-	assert.equal(new URL(link.href).searchParams.get('topic'), 'content');
+	assert.equal(new URL(link.href).searchParams.get('topic'), 'monitors/editor/messages');
 	document.querySelector('[data-tab-target="messages"]').setAttribute('aria-selected', 'false');
 	document.querySelector('[data-tab-target="schedule"]').setAttribute('aria-selected', 'true');
 	await settle();
-	assert.equal(new URL(link.href).searchParams.get('topic'), 'planning');
+	assert.equal(new URL(link.href).searchParams.get('topic'), 'monitors/editor/schedule');
 	link.click();
 	await settle();
 	assert.equal(panel.open, true);
@@ -101,7 +101,7 @@ async function testHelp()
 			tab.setAttribute('aria-selected', String(tab.dataset.subtabTarget === 'history'));
 		}
 		await settle();
-		assert.equal(new URL(page.querySelector('[data-help-open]').href).searchParams.get('topic'), 'history');
+		assert.equal(new URL(page.querySelector('[data-help-open]').href).searchParams.get('topic'), 'monitors/editor/recipients/editor/history');
 		recipient.window.close();
 	}
 	console.log('Help search, history, focus, privacy and draft preservation passed');

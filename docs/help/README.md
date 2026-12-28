@@ -1,27 +1,24 @@
 # Pulse Help
 
-- [English](en/README.md)
-- [Deutsch](de/README.md)
-- [Français](fr/README.md)
-- [Italiano](it/README.md)
+- [English](en/index.md)
+- [Deutsch](de/index.md)
+- [Français](fr/index.md)
+- [Italiano](it/index.md)
 
-The offline distribution contains all audiences. Serve only the application's public directory. Never expose this directory or its manifest through the web server.
+Read these files directly in any Markdown viewer. The offline tree includes every audience, including administrators. Serve only the application's public directory.
 
-## Authoring
+## Editing the manual
 
-Edit a UTF-8 Markdown file in each language. Start with one level-one heading for the title, then a blank line and the article. Keep file names stable. Register the chapter once in [help.json](help.json). Update the offline indexes alongside it. No PHP edit is needed to add articles.
+A chapter is a folder with an index.md overview. An article is a Markdown file. Start each file with one level-one title and a blank line. Use the same lowercase names across languages. Use letters, digits, underscores and hyphens, beginning with a letter. Keep index.md and README.md reserved. Avoid a file and directory with the same base name.
 
-## Manifest
+The path relative to the language directory gives the topic ID. For example, profile/security/index.md becomes profile/security. Link between articles with ordinary relative Markdown paths, including index.md for a chapter. The online reader resolves these paths against its permitted articles. Other files and paths outside the language directory are unavailable.
 
-- The ordered categories are readable root articles. Each requires an access name. Each nested topics array holds ordered children. Navigation visits parents before children.
-- Give each topic a unique, language-independent id starting with a letter. The default file is the id plus .md. An optional file value can point to a relative Markdown file within each language directory.
-- A child inherits every ancestor restriction. Its optional access adds another requirement. Pulse recognizes public, authenticated, administrator and superuser. Unknown permissions deny access.
-- Related entries refer to topic IDs. Use these for cross-links so the reader can omit unauthorized targets. Keywords are optional search aliases shared across languages.
-- Contexts map a host view to a default topic and optional tab IDs. They never grant access. A direct link such as /help?topic=profile uses the same server-side checks as the panel.
-- Languages lists the supported locales. Missing translations fall back to defaultLanguage. If neither source is available, the branch is omitted.
+When adding an article, add a relative link in the parent index for offline readers. The online reader discovers articles automatically. A line containing `<!-- chapters -->` marks the start of the offline contents list. A line containing `<!-- related -->` starts the optional related links list. Pulse replaces both lists with authorized navigation. Use related links for topics with different audiences.
 
-## Integrating the reader
+## Configuration
 
-HelpLibrary takes a directory, locale and a callback from a permission name to a boolean. Pulse supplies this callback in pulse_help_library. Context returns the allowed targets for one view. Page returns the filtered tree, article, ancestors, navigation, related links and ranked results. The controller renders the body with MarkdownRenderer. The heading helper and browser templates adapt these pieces to Pulse.
+[help.json](help.json) sets the default and supported languages, root permission, access exceptions, preferred order and search aliases. Top-level chapters may override the root default. A nested permission adds a requirement to those inherited from its ancestors. Unknown permissions deny access. Unlisted entries follow the preferred siblings alphabetically. Missing translations fall back to the default language.
 
-An offline publisher can traverse the children returned by Page for its intended audience. Export only those articles and rewrite links to local files. Keep restricted exports separate from public output.
+[Pulse mappings](../../config/help.json) associate pages and tabs with topics and retain earlier links. The host supplies permission checks through pulse_help_library. The reader needs no Pulse account information.
+
+To add a language, translate a copy of the English folder and include its code in help.json. Copy an existing PHP catalog under app/Lang, set its native name in _language.name and translate the interface. Pulse discovers installed catalogs automatically.

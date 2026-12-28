@@ -1,136 +1,209 @@
 <?php
 /**
  * @file HelpLibrary.php
- * @brief Ordered Markdown chapters with application-supplied authorization.
+ * @brief Discover Markdown chapters and resolve links inside an authorized tree.
  */
 declare(strict_types=1);
 
 namespace Pulse\Services;
 
+use Closure;
 use Pulse\Core\NotFoundException;
 use UnexpectedValueException;
 
 final class HelpLibrary
 {
-	/** @var array<string, array> Accessible definitions in depth-first order. */
-	private array $nodes = [];
-	private array $contexts;
+	private array $manifest;
 	private string $fallback;
 	private string $language;
+	private Closure $allows;
+	/** @var array<string, array> Authorized articles in reading order. */
+	private array $nodes = [];
+	/** @var array<string, string> Approved Markdown paths and their topic IDs. */
+	private array $files = [];
 
 	/**
-	 * @brief Register chapters without opening any articles on ordinary application pages.
-	 * @param callable(string):bool $allows Permission resolver supplied by the host.
+	 * @brief Read policies eagerly and defer directory traversal until help is requested.
+	 * @param callable(string):bool $allows Host permission check.
+	 * @param array $host Optional page mappings and legacy topic aliases.
 	 */
-	public function __construct(private string $root, string $locale, callable $allows)
+	public function __construct(private string $root, string $locale, callable $allows, private array $host = [])
 	{
-		$manifest = json_decode((string)file_get_contents($root . '/help.json'), true, 512, JSON_THROW_ON_ERROR);
-		$this->fallback = $manifest['defaultLanguage'];
-		$this->language = in_array($locale, $manifest['languages'], true) ? $locale : $this->fallback;
+		$this->root = realpath($root) ?: throw new UnexpectedValueException('Missing help directory');
+		$this->manifest = json_decode((string)file_get_contents($root . '/help.json'), true, 512, JSON_THROW_ON_ERROR);
+		$this->fallback = $this->manifest['defaultLanguage'];
+		$this->language = in_array($locale, $this->manifest['languages'], true) ? $locale : $this->fallback;
+		$this->allows = Closure::fromCallable($allows);
 		foreach ([$this->language, $this->fallback] as $language)
 		{
-			if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $language))
+			if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $language) || is_link("$root/$language"))
 			{
 				throw new UnexpectedValueException('Invalid help language');
 			}
 		}
-		$this->Register($manifest['categories'], null, $allows);
-		$this->contexts = $manifest['contexts'] ?? [];
 	}
 
-	/** @brief A child may add a restriction but can never reopen a denied branch. */
-	private function Register(array $entries, ?string $parent, callable $allows): void
+	/** @brief Keep the requested language even when the current article uses fallback text. */
+	public function Language(): string
 	{
-		foreach ($entries as $entry)
+		return $this->language;
+	}
+
+	/** @brief Top-level chapters may override the root default. Nested restrictions accumulate. */
+	private function Allowed(string $id): bool
+	{
+		$rules = $this->manifest['permissions'] ?? [];
+		$path = '';
+		foreach (explode('/', $id) as $part)
 		{
-			if (array_key_exists('access', $entry))
+			$top = $path === '';
+			$path = $top ? $part : "$path/$part";
+			if (!$top && !array_key_exists($path, $rules))
 			{
-				if (!is_string($entry['access']) || $allows($entry['access']) !== true)
+				continue;
+			}
+			$permission = array_key_exists($path, $rules) ? $rules[$path] : ($rules['/'] ?? null);
+			if (!is_string($permission) || ($this->allows)($permission) !== true)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @brief Filter host mappings without scanning the manual on ordinary pages. */
+	public function Context(string $page): array
+	{
+		return array_filter($this->host['contexts'][$page] ?? [], $this->Allowed(...));
+	}
+
+	/** @brief Enumerate real chapters only. Never descend into denied or linked directories. */
+	private function Discover(string $parent = ''): void
+	{
+		$prefix = $parent === '' ? '' : $parent . '/';
+		$entries = [];
+		foreach (array_unique([$this->fallback, $this->language]) as $lang)
+		{
+			$dir = $this->root . '/' . $lang . '/' . $prefix;
+			if (!is_dir($dir) || !is_readable($dir) || realpath($dir) !== rtrim($dir, '/'))
+			{
+				continue;
+			}
+			foreach (scandir($dir) ?: [] as $name)
+			{
+				if (!preg_match('/^([a-zA-Z][a-zA-Z0-9_-]*)(\.md)?$/D', $name, $match)
+					|| in_array($name, ['index.md', 'README.md'], true) || is_link($dir . $name))
 				{
 					continue;
 				}
+				$key = $match[1];
+				$id = $prefix . $key;
+				if (!$this->Allowed($id))
+				{
+					continue;
+				}
+				$chapter = !isset($match[2]);
+				// Overlay updates can leave the former flat articles beside the new folders.
+				if (!$chapter && $parent === '' && isset($this->host['aliases'][$key]))
+				{
+					continue;
+				}
+				$file = $name . ($chapter ? '/index.md' : '');
+				if (!is_link($dir . $file) && is_file($dir . $file) && is_readable($dir . $file))
+				{
+					$entries[$key][(int)$chapter][$lang] = $prefix . $file;
+				}
 			}
-			elseif ($parent === null)
+		}
+		ksort($entries, SORT_NATURAL | SORT_FLAG_CASE);
+		$order = $this->manifest['order'][$parent ?: '/'] ?? [];
+		foreach (array_unique(array_merge($order, array_keys($entries))) as $key)
+		{
+			if (!isset($entries[$key]))
 			{
 				continue;
 			}
-			$id = $entry['id'];
-			$file = $entry['file'] ?? $id . '.md';
-			if (!preg_match('/^[a-zA-Z][a-zA-Z0-9_.-]*$/D', $id) || isset($this->nodes[$id])
-				|| !preg_match('~^(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+[.]md$~D', $file))
+			$chapter = isset($entries[$key][1]);
+			$id = $prefix . $key;
+			foreach (array_unique([$this->language, $this->fallback]) as $lang)
 			{
-				throw new UnexpectedValueException('Invalid or duplicate help topic');
+				$file = $entries[$key][(int)$chapter][$lang] ?? null;
+				if ($file === null)
+				{
+					continue;
+				}
+				$text = trim((string)file_get_contents($this->root . "/$lang/$file"));
+				if (!str_starts_with($text, '# '))
+				{
+					continue;
+				}
+				[$heading, $body] = array_pad(explode("\n", $text, 2), 2, '');
+				$title = trim(substr($heading, 2));
+				[$body, $related] = array_pad(explode('<!-- related -->', $body, 2), 2, '');
+				$body = trim(explode('<!-- chapters -->', $body, 2)[0]);
+				$this->nodes[$id] = compact('id', 'parent', 'lang', 'file', 'title', 'body', 'related');
+				$this->files[$file] = $id;
+				if ($chapter)
+				{
+					$this->Discover($id);
+				}
+				break;
 			}
-			$related = $entry['related'] ?? [];
-			$keywords = $entry['keywords'] ?? [];
-			$this->nodes[$id] = compact('id', 'file', 'parent', 'related', 'keywords');
-			$this->Register($entry['topics'] ?? [], $id, $allows);
 		}
 	}
 
-	/** @brief Return only permitted topic IDs for one page and its tabs. */
-	public function Context(string $page): array
+	/** @brief Resolve a relative Markdown destination without opening user-supplied paths. */
+	public function Resolve(string $from, string $target): ?string
 	{
-		return array_filter($this->contexts[$page] ?? [], fn (string $id): bool => isset($this->nodes[$id]));
-	}
-
-	/** @brief Only read registered Markdown files inside the selected language directory. */
-	private function Read(string $language, string $file): ?string
-	{
-		$dir = realpath($this->root . '/' . $language);
-		if ($dir === false)
+		if (!isset($this->nodes[$from]) || str_starts_with($target, '/') || !str_ends_with($target, '.md'))
 		{
 			return null;
 		}
-		$path = realpath($dir . '/' . $file);
-		if (!$path || !str_starts_with($path, $dir . DIRECTORY_SEPARATOR) || !is_file($path) || !is_readable($path))
+		$parts = explode('/', $this->nodes[$from]['file']);
+		array_pop($parts);
+		foreach (explode('/', $target) as $part)
 		{
-			return null;
+			if ($part === '..')
+			{
+				if (!array_pop($parts))
+				{
+					return null;
+				}
+			}
+			elseif ($part !== '.')
+			{
+				$parts[] = $part;
+			}
 		}
-		$text = trim((string)file_get_contents($path));
-		return str_starts_with($text, '# ') ? $text : null;
+		return $this->files[implode('/', $parts)] ?? null;
 	}
 
-	/** @brief Use the same filtered tree for direct requests, navigation and search. */
+	/** @brief Resolve legacy IDs only against already authorized articles. */
 	public function Page(string $id, string $query): array
 	{
-		$links = $children = $results = $parents = $crumbs = $related = $neighbors = [];
+		if (!$this->nodes)
+		{
+			$this->Discover();
+		}
+		$id = $this->host['aliases'][$id] ?? $id;
+		if ($id !== '' && !isset($this->nodes[$id]))
+		{
+			throw new NotFoundException();
+		}
+		$links = $children = $results = $crumbs = $related = $neighbors = [];
 		$terms = preg_split('/\s+/u', self::Fold($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-		$article = null;
+		$article = $this->nodes[$id] ?? null;
 		foreach ($this->nodes as $key => $node)
 		{
-			$parent = $node['parent'];
-			if ($parent !== null && !isset($links[$parent]))
-			{
-				continue;
-			}
-			$lang = $this->language;
-			$text = $this->Read($lang, $node['file']);
-			if ($text === null && $lang !== $this->fallback)
-			{
-				$lang = $this->fallback;
-				$text = $this->Read($lang, $node['file']);
-			}
-			if ($text === null)
-			{
-				continue;
-			}
-			[$heading, $body] = array_pad(explode("\n", $text, 2), 2, '');
-			$title = trim(substr($heading, 2));
-			$links[$key] = $title;
-			$parents[$key] = $parent;
-			$children[$parent ?? ''][] = $key;
-			if ($id === $key)
-			{
-				$article = compact('id', 'title', 'body', 'lang');
-			}
+			$links[$key] = $node['title'];
+			$children[$node['parent']][] = $key;
 			if (!$terms)
 			{
 				continue;
 			}
-			$label = self::Fold($title);
-			$keywords = self::Fold(implode(' ', $node['keywords']));
-			$haystack = $label . ' ' . $keywords . ' ' . self::Fold($body);
+			$label = self::Fold($node['title']);
+			$keywords = self::Fold(implode(' ', $this->manifest['keywords'][$key] ?? []));
+			$haystack = $label . ' ' . $keywords . ' ' . self::Fold($node['body']);
 			$score = 0;
 			foreach ($terms as $term)
 			{
@@ -143,17 +216,22 @@ final class HelpLibrary
 			$results[$key] = $score;
 		}
 		arsort($results);
-		if ($id !== '')
+		if ($article)
 		{
-			if (!$article)
-			{
-				throw new NotFoundException();
-			}
-			for ($ancestor = $parents[$id]; $ancestor !== null; $ancestor = $parents[$ancestor])
+			for ($ancestor = $article['parent']; $ancestor !== ''; $ancestor = $this->nodes[$ancestor]['parent'])
 			{
 				array_unshift($crumbs, $ancestor);
 			}
-			$related = array_intersect_key($links, array_flip($this->nodes[$id]['related']));
+			preg_match_all('/\]\(([^)]+\.md)\)/', $article['related'], $matches);
+			unset($article['related']);
+			foreach ($matches[1] as $target)
+			{
+				$key = $this->Resolve($id, $target);
+				if ($key !== null)
+				{
+					$related[$key] = $links[$key];
+				}
+			}
 			$order = array_keys($links);
 			$position = array_search($id, $order, true);
 			foreach (['previous' => -1, 'next' => 1] as $direction => $offset)

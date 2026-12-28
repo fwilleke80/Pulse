@@ -26,8 +26,17 @@ final class HelpLibraryTest extends TestCase
 		{
 			$library = pulse_help_library($locale, ['role' => 'administrator', 'is_super_user' => 1]);
 			$links = $library->Page('', '')['links'];
-			$files = glob(dirname(__DIR__, 2) . '/docs/help/' . $locale . '/*.md');
-			self::assertCount(count($files) - 1, $links);
+			$folder = dirname(__DIR__, 2) . '/docs/help/' . $locale;
+			$files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS));
+			$count = 0;
+			foreach ($files as $file)
+			{
+				if ($file->getExtension() === 'md')
+				{
+					++$count;
+				}
+			}
+			self::assertCount($count - 1, $links);
 			foreach ($links as $id => $title)
 			{
 				$article = $library->Page($id, '')['article'];
@@ -42,7 +51,7 @@ final class HelpLibraryTest extends TestCase
 	public function testVisibility(): void
 	{
 		$admin = pulse_help_library('en', ['role' => 'administrator', 'is_super_user' => 1]);
-		self::assertArrayHasKey('mail', $admin->Page('trouble', 'SMTP')['results']);
+		self::assertArrayHasKey('administration/configuration/mail/smtp', $admin->Page('trouble', 'SMTP')['results']);
 		foreach ([null, ['role' => 'user']] as $user)
 		{
 			$library = pulse_help_library('en', $user);
@@ -51,7 +60,7 @@ final class HelpLibraryTest extends TestCase
 			self::assertArrayNotHasKey('administration', $page['links']);
 			self::assertSame([], $library->Context('administration.index'));
 			self::assertSame($user !== null, isset($page['links']['profile']));
-			self::assertArrayHasKey('signin', $page['links']);
+			self::assertArrayHasKey('getting-started/signin', $page['links']);
 			foreach (array_keys($page['links']) as $id)
 			{
 				$data = $library->Page($id, '');
@@ -79,9 +88,9 @@ final class HelpLibraryTest extends TestCase
 	{
 		$library = pulse_help_library('en', ['role' => 'administrator']);
 		$page = $library->Page('administration', 'RESTORE');
-		self::assertContains('accounts', $page['children']['administration']);
-		self::assertArrayNotHasKey('maintenance', $page['links']);
-		self::assertArrayNotHasKey('backup', $page['results']);
+		self::assertContains('administration/accounts', $page['children']['administration']);
+		self::assertArrayNotHasKey('administration/maintenance', $page['links']);
+		self::assertArrayNotHasKey('administration/maintenance/backup', $page['results']);
 		self::assertArrayNotHasKey('logs', $library->Context('administration.index'));
 		$this->expectException(NotFoundException::class);
 		$library->Page('diagnostics', '');
@@ -91,7 +100,7 @@ final class HelpLibraryTest extends TestCase
 	public function testSearchAndFallback(): void
 	{
 		$library = pulse_help_library('fr', ['role' => 'user']);
-		self::assertArrayHasKey('safety', $library->Page('', 'SECURITE confirmations')['results']);
+		self::assertArrayHasKey('monitors/editor/safety/postponement', $library->Page('', 'SECURITE confirmations')['results']);
 		self::assertEmpty($library->Page('', '...')['results']);
 		$dir = sys_get_temp_dir() . '/pulse-help-' . bin2hex(random_bytes(6));
 		mkdir($dir . '/en', 0700, true);
@@ -100,15 +109,13 @@ final class HelpLibraryTest extends TestCase
 			file_put_contents($dir . '/en/welcome.md', "# Welcome\nHello");
 			$manifest = [
 				'defaultLanguage' => 'en', 'languages' => ['de', 'en'],
-				'categories' => [
-					['id' => 'welcome', 'access' => 'reader', 'topics' => [
-						['id' => 'restricted', 'file' => 'welcome.md', 'access' => 'unknown'],
-					]],
-					['id' => 'denied', 'access' => 'unknown', 'file' => 'welcome.md', 'topics' => [
-						['id' => 'hidden', 'file' => 'welcome.md', 'access' => 'reader'],
-					]],
-				],
+				'permissions' => ['/' => 'reader', 'restricted' => 'unknown', 'denied' => 'unknown', 'denied/hidden' => 'reader'],
 			];
+			mkdir($dir . '/en/denied');
+			foreach (['denied/index', 'denied/hidden', 'restricted'] as $name)
+			{
+				file_put_contents($dir . '/en/' . $name . '.md', "# Private\nSecret");
+			}
 			file_put_contents($dir . '/help.json', json_encode($manifest, JSON_THROW_ON_ERROR));
 			$library = new HelpLibrary($dir, 'de', static fn (string $permission): bool => $permission === 'reader');
 			self::assertSame(['welcome' => 'Welcome'], $library->Page('', '')['links']);
@@ -116,6 +123,11 @@ final class HelpLibraryTest extends TestCase
 		}
 		finally
 		{
+			foreach (['denied/index', 'denied/hidden', 'restricted'] as $name)
+			{
+				unlink($dir . '/en/' . $name . '.md');
+			}
+			rmdir($dir . '/en/denied');
 			unlink($dir . '/help.json');
 			unlink($dir . '/en/welcome.md');
 			rmdir($dir . '/en');
@@ -128,12 +140,12 @@ final class HelpLibraryTest extends TestCase
 	{
 		$library = pulse_help_library('en', ['role' => 'administrator', 'is_super_user' => 1]);
 		$page = $library->Page('recovery', '');
-		self::assertSame(['profile', 'security'], $page['crumbs']);
-		self::assertSame('totp', $page['neighbors']['previous']);
+		self::assertSame(['profile', 'profile/security'], $page['crumbs']);
+		self::assertSame('profile/security/totp', $page['neighbors']['previous']);
 		self::assertSame('profile', $library->Context('profile.index')['profile']);
-		self::assertSame('security', $library->Context('profile.index')['security']);
+		self::assertSame('profile/security', $library->Context('profile.index')['security']);
 		self::assertSame('dashboard', array_key_first($library->Page('', 'Startseite')['results']));
-		$manifest = json_decode(file_get_contents(dirname(__DIR__, 2) . '/docs/help/help.json'), true, 512, JSON_THROW_ON_ERROR);
+		$manifest = json_decode(file_get_contents(dirname(__DIR__, 2) . '/config/help.json'), true, 512, JSON_THROW_ON_ERROR);
 		foreach ($manifest['contexts'] as $name => $map)
 		{
 			self::assertSame($map, $library->Context($name));
@@ -144,6 +156,21 @@ final class HelpLibraryTest extends TestCase
 			$data = $library->Page($id, '');
 			self::assertContains($id, $page['children'][end($data['crumbs']) ?: '']);
 		}
+	}
+
+	/** @brief Resolve only paths present in the current audience's tree. */
+	public function testRelativeLinks(): void
+	{
+		$library = pulse_help_library('de', ['role' => 'user']);
+		$article = $library->Page('passkeys', '')['article'];
+		self::assertSame('profile/security/passkeys', $article['id']);
+		self::assertSame('profile/security', $library->Resolve($article['id'], 'index.md'));
+		self::assertSame('profile/email', $library->Resolve($article['id'], '../email.md'));
+		self::assertNull($library->Resolve($article['id'], '../../administration/index.md'));
+		self::assertNull($library->Resolve($article['id'], '../../../en/index.md'));
+		self::assertNull($library->Resolve($article['id'], 'missing.md'));
+		self::assertSame('profile/security/recovery', $library->Resolve('profile', 'security/recovery.md'));
+		self::assertSame('profile/email', $library->Resolve('profile', 'email.md'));
 	}
 
 	/** @brief Render a panel through the application controller and view. */
@@ -162,6 +189,10 @@ final class HelpLibraryTest extends TestCase
 			self::assertStringContainsString('data-help-reader', $html);
 			self::assertStringContainsString('&lt;script&gt;', $html);
 			self::assertStringNotContainsString('<script', $html);
+			$request = new Request(['panel' => '1', 'topic' => 'passkeys'], [], [], []);
+			$html = (new HelpController($view, $request, new MarkdownRenderer(), pulse_help_library('en', ['role' => 'user'])))->Show();
+			self::assertStringContainsString('href="/help?lang=en&amp;topic=getting-started%2Fquick"', $html);
+			self::assertStringNotContainsString('../../getting-started', $html);
 		}
 		finally
 		{

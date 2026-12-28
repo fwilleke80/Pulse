@@ -585,7 +585,7 @@ function pulse_help_library(string $locale, ?array $user): \Pulse\Services\HelpL
 			'superuser' => ($user['role'] ?? '') === 'administrator'
 				&& in_array($user['is_super_user'] ?? null, [true, 1, '1'], true),
 			default => false,
-		});
+		}, json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/config/help.json'), true, 512, JSON_THROW_ON_ERROR));
 }
 
 /** @brief A single contextual link, usable before JavaScript runs and without page parameters. */

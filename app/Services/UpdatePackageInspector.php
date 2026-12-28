@@ -60,7 +60,7 @@ final class UpdatePackageInspector
 		{
 			throw new RuntimeException('Legacy docs/update-manifest.json is no longer supported.');
 		}
-		foreach (['bootstrap.php', 'public/index.php', 'config/version.php', 'database/schema.sql', 'CHANGELOG.md', self::MANIFEST_PATH] as $required)
+		foreach (['bootstrap.php', 'public/index.php', 'config/version.php', 'database/schema.sql', 'CHANGELOG.md', 'docs/README.md', 'docs/help/help.json', 'docs/help/en/index.md', self::MANIFEST_PATH] as $required)
 		{
 			if (!isset($entries[$required]))
 			{
@@ -138,9 +138,14 @@ final class UpdatePackageInspector
 		{
 			throw new RuntimeException('Pulse is already in maintenance mode.');
 		}
+		$docs = $this->_root . '/docs';
+		if (!is_writable($this->_root) || is_link($docs) || (file_exists($docs) && !is_dir($docs)))
+		{
+			throw new RuntimeException('Cannot replace the documentation directory.');
+		}
 		foreach ($entries as $path => $member)
 		{
-			if (in_array($path, ['public/install.php', '.env.example'], true) || str_starts_with($path, 'storage/'))
+			if (in_array($path, ['public/install.php', '.env.example'], true) || str_starts_with($path, 'storage/') || str_starts_with($path, 'docs/'))
 			{
 				continue;
 			}

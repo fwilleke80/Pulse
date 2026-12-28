@@ -1,3 +1,9 @@
+## 1.6.2 - 2026-12-28
+
+- Discover help chapters from folders and index.md files. Resolve Markdown links within the authorized tree. Keep language fallback, contextual targets and old topic links.
+- Consolidate the user guide and monitor tutorial into the four localized manuals. Add detailed examples, rehearsal steps and delivery guidance.
+- Replace the complete docs directory on subsequent updates, with rollback. Older installers leave unused files until the next update or optional refresh. No database changes.
+
 ## 1.6.1 - 2026-12-28
 
 - Organize 76 articles in each language around pages and tabs. Add parent chapters, task guides, breadcrumbs, search aliases, troubleshooting and a glossary. Preserve existing topic IDs.
@@ -482,7 +488,7 @@
 - Applied the same inline behavior to the owner-only recipient portal preview and removed the now-unneeded dedicated recipient and preview map routes.
 
 ### Scenario-based monitor tutorial
-- Rewrote `docs/MONITOR_TUTORIAL.md` around two concrete uses: a cautious long-term “Am I still alive?” document-delivery monitor and a daily location-aware adventure-travel monitor.
+- Rewrote `docs/help/en/tutorials/index.md` around two concrete uses: a cautious long-term “Am I still alive?” document-delivery monitor and a daily location-aware adventure-travel monitor.
 - Added focused guidance for recipients, safety contacts, documents, timing, location permission, trail length, portal preview, rehearsals, and the limits of email-based escalation and discrete location points.
 - No database migration or third-party JavaScript library is required.
 

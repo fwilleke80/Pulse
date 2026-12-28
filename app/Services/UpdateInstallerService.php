@@ -47,6 +47,7 @@ final class UpdateInstallerService
 		$oldFiles = [];
 		$newFiles = [];
 		$rollbackArchive = '';
+		$docs = null;
 
 		try
 		{
@@ -159,7 +160,7 @@ final class UpdateInstallerService
 
 			foreach ($entries as $path => $member)
 			{
-				if ($path === 'public/install.php' || $path === '.env.example' || str_starts_with($path, 'storage/'))
+				if ($path === 'public/install.php' || $path === '.env.example' || str_starts_with($path, 'storage/') || str_starts_with($path, 'docs/'))
 				{
 					continue;
 				}
@@ -187,10 +188,12 @@ final class UpdateInstallerService
 				}
 			}
 
+			$docs = new DocumentationSwap($this->_root . '/docs', $stagedFiles . '/docs', $rollbackArchive . '.docs');
 			$started = true;
+			$docs->Apply();
 			foreach ($entries as $path => $member)
 			{
-				if ($path === 'public/install.php' || $path === '.env.example' || str_starts_with($path, 'storage/'))
+				if ($path === 'public/install.php' || $path === '.env.example' || str_starts_with($path, 'storage/') || str_starts_with($path, 'docs/'))
 				{
 					continue;
 				}
@@ -225,7 +228,7 @@ final class UpdateInstallerService
 		{
 			if ($started)
 			{
-				$rolledBackFiles = true;
+				$rolledBackFiles = $docs->Restore();
 				foreach ($oldFiles as $path)
 				{
 					if (!copy($work . '/old/' . $path, $this->_root . '/' . $path))
