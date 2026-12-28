@@ -45,11 +45,9 @@ $heading = $isNew ? __('monitors.documents.editor.new_title') : __('monitors.doc
 	<a href="<?= e($base_url . $returnPath) ?>"><?= e((string)$monitor['name']) ?> · <?= e__('monitors.tabs.documents') ?></a>
 </p>
 
+<?= pulse_heading($heading, 'documents.editor', $locale, $currentUser ?? null) ?>
 <div class="editor-heading document-editor-heading">
-	<div>
-		<h1><?= e($heading) ?></h1>
-		<p class="form-hint"><?= e__($isNew ? 'monitors.documents.editor.new_hint' : 'monitors.documents.editor.edit_hint') ?></p>
-	</div>
+
 	<?php if (!$isNew): ?>
 		<span class="document-type-badge"><?= e__('monitors.documents.type.' . $storageType) ?></span>
 	<?php endif; ?>

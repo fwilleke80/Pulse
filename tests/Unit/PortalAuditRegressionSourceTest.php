@@ -81,7 +81,11 @@ final class PortalAuditRegressionSourceTest extends TestCase
 		$migrations = glob($root . '/database/migrations/*.sql');
 
 		self::assertIsArray($migrations);
-		self::assertCount(7, $migrations);
+		self::assertContains('001_initial_schema.sql', array_map('basename', $migrations));
+		foreach ($migrations as $path)
+		{
+			self::assertDoesNotMatchRegularExpression('/CREATE\s+TABLE\s+`?(access_tokens|app_settings)\b/i', (string)file_get_contents($path));
+		}
 		self::assertStringNotContainsString('CREATE TABLE access_tokens', $schema);
 		self::assertStringNotContainsString('CREATE TABLE app_settings', $schema);
 		self::assertStringContainsString('CREATE TABLE recipient_release_deliveries', $schema);

@@ -1,3 +1,19 @@
+## Pulse 1.6.1 — Help by page and task
+
+Use the Help button beside a heading for the current page or tab. Click outside the panel or press Escape to return. The main Help link opens the searchable chapter tree. The [offline help index](docs/help/README.md) includes all roles and languages. No database changes.
+
+## Pulse 1.6.0 — Help
+
+Choose **Help** to browse or search. Use **? Help** on a page or tab to read without leaving your work. The [offline help index](docs/help/README.md) includes English, German, French and Italian articles for all roles. The full guides remain available for reference.
+
+## Pulse 1.5.12 — Regression test maintenance
+
+The document editor now reads its save header through the request object. The source distribution includes updated database, editor and notification tests. See [running automated checks](docs/AUDIT_GUIDE.md#automated-checks) for the development setup. No database upgrade is required for 1.5.11 installations.
+
+## Pulse 1.5.11 — Clearer check-ins
+
+Use **Check in all** on the dashboard or monitor list for all active monitors. Use **Check in** in a monitor’s Overview for that monitor alone. Built-in reminders use the new labels. Saved custom messages stay unchanged.
+
 ## Pulse 1.5.7 — Operational visibility and safety verification
 
 Administration → Maintenance → Logs provides read-only access to the private application log for superusers. The Dashboard and monitor Overview warn when cron has not run successfully within 24 hours. The Monitors table now shows sortable Next action information. The escalation hotfix from 1.5.6 is included. No database migration is required.
@@ -137,7 +153,7 @@ Pulse 1.2.3 also adds optional authenticator-app two-factor authentication (TOTP
 
 When TOTP is enabled, Pulse 1.2.7 shows a compact recovery-readiness overview in the same tab. It highlights a missing passkey and a low recovery-code count, and reminds you to back up the database together with its matching `.env`. The overview is guidance only; TOTP and passkeys remain optional.
 
-Administrators can enable **Passkey quick check-in** under **Administration → Configuration → Security**. This is the lowest-effort way to perform routine check-ins: open the link in an owner reminder, authenticate with the passkey available on that device, and Pulse immediately performs the same global action as **Check in now** for all active monitors. The email link itself is not authentication, and normal password login remains available as fallback.
+Administrators can enable **Passkey quick check-in** under **Administration → Configuration → Security**. This is the lowest-effort way to perform routine check-ins: open the link in an owner reminder, authenticate with the passkey available on that device, and Pulse immediately performs the same global action as **Check in all** for all active monitors. The email link itself is not authentication, and normal password login remains available as fallback.
 
 For quick check-in to stay genuinely convenient, make sure a Pulse passkey is **available** on every phone, tablet, or computer you expect to use. Password managers such as iCloud Keychain may synchronize the same passkey across several devices automatically, so do not create duplicates unnecessarily. If a device cannot access an existing passkey, register another one under **Profile → Account security**. Test quick check-in from the devices you intend to use during setup.
 

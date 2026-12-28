@@ -1,0 +1,5 @@
+# Check-in rapido via e-mail
+
+Apri l’ultimo promemoria, scegli il check-in rapido e conferma con la passkey. Vale per **tutti i monitor attivi**. Puoi anche usare la password e l’eventuale codice di verifica.
+
+Link scaduto? Accedi e controlla la panoramica. Se devi ancora fare il check-in, fallo lì.

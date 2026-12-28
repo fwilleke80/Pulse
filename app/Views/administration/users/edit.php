@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); $editing = is_array($account); $section = 'users'; ob_start(); ?>
-<h1><?= e__($editing ? 'accounts.edit' : 'accounts.create') ?></h1>
+<?= pulse_heading(__($editing ? 'accounts.edit' : 'accounts.create'), 'administration.users.edit', $locale, $currentUser ?? null) ?>
 <?php require __DIR__ . '/../navigation.php'; ?>
 <p><?= e__('accounts.password_hint') ?></p>
 <form method="post" action="<?= e($base_url) ?>/administration/users/<?= $editing ? 'edit' : 'create' ?>" class="stack">

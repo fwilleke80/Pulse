@@ -55,8 +55,9 @@ $sectionHeading = $section === 'backups' || $section === 'updates' || $section =
 	($section === 'configuration' ? 'administration.section.configuration' : 'administration.heading');
 ob_start();
 ?>
-<div class="editor-heading">
-	<div><h1><?= e__($sectionHeading) ?></h1><p class="form-hint"><?= e__('administration.intro') ?></p></div>
+<?= pulse_heading(__($sectionHeading), 'administration.index', $locale, $currentUser ?? null, $section === 'configuration' ? $activeTab : $section) ?>
+<div class="administration-heading-status">
+
 	<?php if ($section === 'overview' || $section === 'configuration'): ?>
 		<span class="status-badge status-<?= $configurationIssues === [] ? 'verified' : 'due' ?>"><?= e__($configurationIssues === [] ? 'administration.health.ready' : 'administration.health.attention', ['count' => count($configurationIssues)]) ?></span>
 	<?php endif; ?>
@@ -171,7 +172,6 @@ ob_start();
 	<section id="administration-tab-general" class="monitor-tab-panel<?= $activeTab === 'general' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="general"<?= $activeTab === 'general' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('administration.general.heading') ?></h2>
-			<p><?= e__('administration.general.hint') ?></p>
 		</div>
 
 		<div class="field-grid field-grid-two">
@@ -223,7 +223,6 @@ ob_start();
 	<section id="administration-tab-security" class="monitor-tab-panel<?= $activeTab === 'security' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="security"<?= $activeTab === 'security' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('administration.security.heading') ?></h2>
-			<p><?= e__('administration.security.hint') ?></p>
 		</div>
 
 		<div class="field-grid field-grid-two">
@@ -273,7 +272,7 @@ ob_start();
 			<label><?= e__('administration.field.login_attempts') ?><input type="number" min="2" max="50" name="PULSE_LOGIN_MAX_ATTEMPTS" form="administration-settings-form" value="<?= e($settings['PULSE_LOGIN_MAX_ATTEMPTS']) ?>" required><small><?= e__('administration.field.login_attempts_hint') ?></small></label>
 			<label><?= e__('administration.field.login_window') ?><input type="number" min="60" name="PULSE_LOGIN_WINDOW_SECONDS" form="administration-settings-form" value="<?= e($settings['PULSE_LOGIN_WINDOW_SECONDS']) ?>" required><small><?= e__('administration.field.login_window_hint') ?></small></label>
 			<label><?= e__('administration.field.login_block') ?><input type="number" min="60" name="PULSE_LOGIN_BLOCK_SECONDS" form="administration-settings-form" value="<?= e($settings['PULSE_LOGIN_BLOCK_SECONDS']) ?>" required><small><?= e__('administration.field.login_block_hint') ?></small></label>
-			<label><?= e__('administration.field.password_minimum') ?><input type="number" min="8" max="72" name="PULSE_PASSWORD_MINIMUM_LENGTH" form="administration-settings-form" value="<?= e($settings['PULSE_PASSWORD_MINIMUM_LENGTH']) ?>" required><small><?= e__('administration.field.password_minimum_hint') ?></small></label>
+			<label><?= e__('administration.field.password_minimum') ?><input type="number" min="8" max="72" name="PULSE_PASSWORD_MINIMUM_LENGTH" form="administration-settings-form" value="<?= e($settings['PULSE_PASSWORD_MINIMUM_LENGTH']) ?>" required></label>
 		</div>
 <section class="configuration-block">
 <h2><?= e__('accounts.settings') ?></h2>
@@ -290,7 +289,6 @@ ob_start();
 	<section id="administration-tab-files" class="monitor-tab-panel<?= $activeTab === 'files' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="files"<?= $activeTab === 'files' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('administration.files.heading') ?></h2>
-			<p><?= e__('administration.files.hint') ?></p>
 		</div>
 
 		<label>
@@ -310,7 +308,6 @@ ob_start();
 		<div class="section-title-row">
 			<div class="section-heading">
 				<h2><?= e__('administration.mail.heading') ?></h2>
-				<p><?= e__('administration.mail.hint') ?></p>
 			</div>
 			<span class="status-badge status-mail-<?= $mailEnabled ? 'enabled' : 'disabled' ?>"><?= e__($mailEnabled ? 'profile.notifications.enabled' : 'profile.notifications.disabled') ?></span>
 		</div>
@@ -337,8 +334,8 @@ ob_start();
 		<div class="checkbox-row"><label><input type="checkbox" name="clear_smtp_password" form="administration-settings-form" value="1"><?= e__('administration.secret.clear_smtp') ?></label></div>
 
 		<div class="field-grid field-grid-two">
-			<label><?= e__('administration.field.mail_from_address') ?><input type="email" name="PULSE_MAIL_FROM_ADDRESS" form="administration-settings-form" value="<?= e($settings['PULSE_MAIL_FROM_ADDRESS']) ?>"><small><?= e__('administration.field.mail_from_address_hint') ?></small></label>
-			<label><?= e__('administration.field.mail_from_name') ?><input type="text" name="PULSE_MAIL_FROM_NAME" form="administration-settings-form" value="<?= e($settings['PULSE_MAIL_FROM_NAME']) ?>"><small><?= e__('administration.field.mail_from_name_hint') ?></small></label>
+			<label><?= e__('administration.field.mail_from_address') ?><input type="email" name="PULSE_MAIL_FROM_ADDRESS" form="administration-settings-form" value="<?= e($settings['PULSE_MAIL_FROM_ADDRESS']) ?>"></label>
+			<label><?= e__('administration.field.mail_from_name') ?><input type="text" name="PULSE_MAIL_FROM_NAME" form="administration-settings-form" value="<?= e($settings['PULSE_MAIL_FROM_NAME']) ?>"></label>
 		</div>
 
 		<h3 class="subsection-heading"><?= e__('administration.mail.delivery_heading') ?></h3>
@@ -413,7 +410,7 @@ ob_start();
 	</section>
 
 	<section id="administration-tab-cron" class="monitor-tab-panel<?= $activeTab === 'cron' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="cron"<?= $activeTab === 'cron' ? '' : ' hidden' ?>>
-		<div class="section-heading"><h2><?= e__('administration.cron.heading') ?></h2><p><?= e__('administration.cron.hint') ?></p></div>
+		<div class="section-heading"><h2><?= e__('administration.cron.heading') ?></h2></div>
 		<label>
 			<?= e__('administration.field.cron_token') ?>
 			<input type="password" autocomplete="new-password" name="PULSE_CRON_TOKEN" form="administration-settings-form" value="" data-cron-token placeholder="<?= e__($settings['PULSE_CRON_TOKEN'] === '__configured__' ? 'administration.secret.configured_placeholder' : 'administration.secret.empty_placeholder') ?>">

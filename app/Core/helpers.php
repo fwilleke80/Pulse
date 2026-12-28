@@ -572,3 +572,34 @@ function format_file_size(int $bytes): string
 	$number = $unit === 0 ? number_format($size, 0) : rtrim(rtrim(number_format($size, 1, '.', ','), '0'), '.');
 	return $number . ' ' . $units[$unit];
 }
+
+/** @brief Keep Pulse roles out of the documentation reader. */
+function pulse_help_library(string $locale, ?array $user): \Pulse\Services\HelpLibrary
+{
+	return new \Pulse\Services\HelpLibrary(dirname(__DIR__, 2) . '/docs/help', $locale,
+		static fn (string $permission): bool => match ($permission)
+		{
+			'public' => true,
+			'authenticated' => $user !== null,
+			'administrator' => ($user['role'] ?? '') === 'administrator',
+			'superuser' => ($user['role'] ?? '') === 'administrator'
+				&& in_array($user['is_super_user'] ?? null, [true, 1, '1'], true),
+			default => false,
+		});
+}
+
+/** @brief A single contextual link, usable before JavaScript runs and without page parameters. */
+function pulse_heading(string $title, string $page, string $locale, ?array $user, string $tab = ''): string
+{
+	$topics = pulse_help_library($locale, $user)->Context($page);
+	$topic = $topics[$tab] ?? $topics['default'] ?? null;
+	$html = '<div class="page-heading"><h1>' . e($title) . '</h1>';
+	if ($topic !== null)
+	{
+		$url = '/help?topic=' . rawurlencode($topic) . '&lang=' . rawurlencode($locale);
+		$html .= '<a class="help-context" data-help-open href="' . e($url)
+			. '" data-help-tabs="' . e(json_encode($topics, JSON_THROW_ON_ERROR))
+			. '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">?</span> ' . e__('help.title') . '</a>';
+	}
+	return $html . '</div>';
+}

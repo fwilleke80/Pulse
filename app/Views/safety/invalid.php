@@ -12,7 +12,7 @@ ob_start();
 ?>
 
 <div class="safety-response-page">
-	<h1><?= e__('safety.invalid.heading') ?></h1>
+	<?= pulse_heading(__('safety.invalid.heading'), 'safety.invalid', $locale, $currentUser ?? null) ?>
 	<p><?= e__('safety.invalid.message') ?></p>
 </div>
 

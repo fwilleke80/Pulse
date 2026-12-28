@@ -17,11 +17,10 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('login.heading') ?></h1>
+<?= pulse_heading(__('login.heading'), 'auth.login', $locale, $currentUser ?? null) ?>
 <p><?= e__('login.message') ?></p>
 <?php if (!empty($quickCheckInPending)): ?>
 	<div class="notification-status-card" role="status">
-		<strong><?= e__('quick_checkin.password_fallback.heading') ?></strong>
 		<span><?= e__('quick_checkin.password_fallback.hint') ?></span>
 	</div>
 <?php endif; ?>

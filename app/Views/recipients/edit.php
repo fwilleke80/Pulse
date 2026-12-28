@@ -42,10 +42,11 @@ require __DIR__ . '/../partials/mail-diagnostic-data.php';
 ob_start();
 ?>
 
+<?= pulse_heading(__('recipients.edit.heading', ['name' => (string)$recipient['name']]), 'recipients.edit', $locale, $currentUser ?? null, $activeSection) ?>
 <div class="editor-heading recipient-editor-heading">
 	<div>
 		<p class="editor-breadcrumb"><a href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$recipient['monitor_id'] ?>&amp;tab=recipients"><?= e((string)$recipient['monitor_name']) ?></a> <span aria-hidden="true">›</span> <?= e__('monitors.tabs.recipients') ?></p>
-		<h1><?= e__('recipients.edit.heading', ['name' => (string)$recipient['name']]) ?></h1>
+
 		<p class="form-hint"><?= e__('recipients.edit.intro', ['monitor' => (string)$recipient['monitor_name']]) ?></p>
 		<span class="mini-status <?= !empty($recipient['is_assigned']) ? 'mini-status-ok' : 'recipient-assignment-unassigned' ?>"><?= e__(!empty($recipient['is_assigned']) ? 'recipients.assignments.assigned' : 'recipients.assignments.not_assigned') ?></span>
 	</div>
@@ -123,7 +124,6 @@ ob_start();
 					<label for="message_body"><?= e__('monitors.messages.body') ?></label>
 					<?= markdown_editor($base_url, 'message_body', 'message_body', (string)($recipient['override_body'] ?? ''), 11, 'email', ['data-recipient-template-body' => true]) ?>
 					<p class="form-hint placeholder-help"><?= e__('recipients.message.placeholders') ?> <code>{name}</code> — <?= e__('mail.placeholders.name') ?>; <code>{owner}</code> — <?= e__('mail.placeholders.owner') ?>; <code>{monitor}</code> — <?= e__('mail.placeholders.monitor') ?>; <code>{url}</code> — <?= e__('mail.placeholders.recipient_url') ?>.</p>
-					<p class="form-hint"><?= e__('recipients.message.custom_hint') ?></p>
 				</div>
 				<details class="mail-default-disclosure">
 					<summary><?= e__('recipients.message.default_preview.heading') ?></summary>

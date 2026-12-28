@@ -21,13 +21,13 @@ class CompleteConfigurationSourceTest extends TestCase
 		self::assertStringNotContainsString("['name' => \$this->_request->PostString('title'", $controller);
 	}
 
-	public function testEditorContainsAllFiveSections(): void
+	public function testEditorPairsTabsWithSections(): void
 	{
-		$view = (string)file_get_contents(dirname(__DIR__, 2) . '/app/Views/monitors/edit.php');
-
-		foreach (['schedule', 'recipients', 'messages', 'escalation', 'review'] as $tab)
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
+		foreach (['overview', 'details', 'schedule', 'documents', 'recipients', 'escalation', 'messages'] as $tab)
 		{
-			self::assertStringContainsString('data-tab-panel="' . $tab . '"', $view);
+			self::assertSame(1, substr_count($view, 'data-tab-target="' . $tab . '"'));
+			self::assertSame(1, substr_count($view, 'data-tab-panel="' . $tab . '"'));
 		}
 	}
 
@@ -142,15 +142,10 @@ class CompleteConfigurationSourceTest extends TestCase
 
 	public function testDocumentListKeepsEditDownloadAndDeleteActionsTogether(): void
 	{
-		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/monitors/edit.php');
-		$css = (string)file_get_contents($root . '/public/assets/style.css');
-
-		self::assertStringContainsString('class="document-library-actions"', $view);
-		self::assertStringContainsString('/monitors/documents/edit?monitor_id=', $view);
-		self::assertStringContainsString('/monitors/documents/delete', $view);
-		self::assertStringContainsString('.document-library-actions', $css);
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
+		self::assertMatchesRegularExpression('~data-document-id="2".*?<details[^>]+data-row-action-menu.*?/monitors/documents/edit\?monitor_id=8&amp;document_id=2.*?/monitors/documents/download\?monitor_id=8&amp;document_id=2.*?/monitors/documents/delete.*?</details>~s', $view);
 		self::assertStringNotContainsString('form="document-update-', $view);
+		self::assertStringNotContainsString('/monitors/documents/delete', \Pulse\Tests\Support\EditorFixture::Render('monitors.edit', true));
 	}
 
 }

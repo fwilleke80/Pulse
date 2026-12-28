@@ -16,18 +16,21 @@ final class RecipientDocumentManagementSourceTest extends TestCase
 	/** @brief Recipient actions must use the shared monitor document routes. */
 	public function testRecipientDocumentsProvideSharedEditingAndUpload(): void
 	{
-		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/recipients/edit.php');
+		$view = \Pulse\Tests\Support\EditorFixture::Render('recipients.edit');
 
 		self::assertStringContainsString('/monitors/documents/text/new?monitor_id=', $view);
 		self::assertStringContainsString('/monitors/documents/edit?monitor_id=', $view);
 		self::assertStringContainsString('/monitors/documents/upload', $view);
 		self::assertStringContainsString('name="recipient_id"', $view);
 		self::assertStringContainsString('enctype="multipart/form-data"', $view);
-		self::assertStringContainsString('data-recipient-documents-assignment-form', $view);
+		self::assertStringContainsString('data-document-assignment', $view);
 		self::assertStringContainsString('data-recipient-document-navigate', $view);
 		self::assertStringContainsString('data-recipient-document-upload-form', $view);
-		self::assertStringContainsString('if (!$isArchivedMonitor)', $view);
+		self::assertStringContainsString('document_id=1&amp;recipient_id=7', $view);
+		$archived = \Pulse\Tests\Support\EditorFixture::Render('recipients.edit', true);
+		self::assertStringNotContainsString('data-assign-open', $archived);
+		self::assertStringNotContainsString('data-document-assignment', $archived);
+		self::assertStringNotContainsString('data-recipient-document-upload-form', $archived);
 	}
 
 	/** @brief Document controllers must validate the recipient and preserve return context. */
@@ -42,7 +45,7 @@ final class RecipientDocumentManagementSourceTest extends TestCase
 		self::assertStringContainsString('FindMonitorContactsByMonitorIdForUser($monitorId, $userId)', $controller);
 		self::assertStringContainsString('$recipientId > 0 ? [$recipientId] : []', $controller);
 		self::assertStringContainsString('DocumentsReturnUrl($monitorId, $recipientId)', $controller);
-		self::assertStringContainsString("'returnRecipientId' => $recipientId", $controller);
+		self::assertStringContainsString("'returnRecipientId' => \$recipientId", $controller);
 		self::assertStringContainsString('name="recipient_id"', $editor);
 		self::assertStringContainsString('returnPath', $editor);
 		self::assertStringContainsString('$this->FilterRecipientIds($userId, $monitorId, $recipientIds)', $service);
@@ -52,7 +55,7 @@ final class RecipientDocumentManagementSourceTest extends TestCase
 	public function testDocumentManagementWarnsAboutUnsavedAssignments(): void
 	{
 		$script = (string)file_get_contents(dirname(__DIR__, 2) . '/public/assets/app.js');
-		self::assertStringContainsString("'[data-recipient-documents-assignment-form]'", $script);
+		self::assertStringContainsString("'[data-document-assignment]'", $script);
 		self::assertStringContainsString("'[data-recipient-document-navigate]'", $script);
 		self::assertStringContainsString("'[data-recipient-document-upload-form]'", $script);
 		self::assertStringContainsString('event.preventDefault()', $script);

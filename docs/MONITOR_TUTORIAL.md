@@ -263,7 +263,7 @@ The practical construction sequence is the same for both examples:
 9. Under **Safety & escalation**, choose direct escalation or configure the safety-contact gate.
 10. Under **Messages & content**, review owner notices, safety-contact mail, recipient mail, and portal text.
 11. Configure the two separate location options when the monitor needs them.
-12. Resolve every warning under **Review & activation**.
+12. Resolve every warning under **Overview**.
 13. Send a successful test from **Administration → Mail** and verify cron under **Administration → Cron**.
 14. Use the recipient editor’s portal preview to inspect the saved result.
 

@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 ob_start();
 ?>
-<h1><?= e__('portal.heading') ?></h1>
+<?= pulse_heading(__('portal.heading'), 'portal.index', $locale, $currentUser ?? null) ?>
 <p><?= e__('portal.intro', ['owner' => (string)$delivery['owner_name']]) ?></p>
 
 <?php if ($codeRequested): ?>

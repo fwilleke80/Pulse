@@ -54,19 +54,19 @@ final class PortalInlineDocumentsSourceTest extends TestCase
 	public function testMonitorDocumentsUseDedicatedEditors(): void
 	{
 		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/monitors/edit.php');
 		$editor = (string)file_get_contents($root . '/app/Views/documents/editor.php');
 		$javascript = (string)file_get_contents($root . '/public/assets/app.js');
 		$styles = (string)file_get_contents($root . '/public/assets/style.css');
 
-		self::assertStringContainsString('document-library-list', $view);
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
+		self::assertStringContainsString('data-document-table', $view);
 		self::assertStringContainsString('/monitors/documents/text/new?monitor_id=', $view);
 		self::assertStringContainsString('/monitors/documents/edit?monitor_id=', $view);
 		self::assertStringContainsString('document_editor_content', $editor);
 		self::assertStringNotContainsString('data-document-editor', $view);
 		self::assertStringNotContainsString('data-document-tab-unsaved', $view);
 		self::assertStringNotContainsString('updateDocumentTabDirtyState', $javascript);
-		self::assertStringContainsString('.document-library-item', $styles);
+		self::assertStringContainsString('data-document-sort="type"', $view);
 		self::assertStringContainsString('.document-editor-form', $styles);
 	}
 

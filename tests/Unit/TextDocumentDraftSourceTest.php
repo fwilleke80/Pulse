@@ -43,7 +43,7 @@ final class TextDocumentDraftSourceTest extends TestCase
 	{
 		$controller = (string)file_get_contents(dirname(__DIR__, 2) . '/app/Controllers/DocumentController.php');
 		self::assertStringContainsString('private function FinishTextSave(', $controller);
-		self::assertStringContainsString("\$_SERVER['HTTP_X_PULSE_DOCUMENT_SAVE']", $controller);
+		self::assertStringContainsString('$this->_request->IsDocumentSave()', $controller);
 		self::assertStringContainsString("'saved' => \$saved", $controller);
 		self::assertStringContainsString('FinishTextSave(true,', $controller);
 		self::assertStringContainsString('FinishTextSave(false,', $controller);

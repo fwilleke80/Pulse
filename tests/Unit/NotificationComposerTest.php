@@ -68,7 +68,7 @@ class NotificationComposerTest extends TestCase
 		]);
 
 		self::assertStringContainsString("Hallo Frank,\n\nfür den Monitor", $message['body_text']);
-		self::assertStringContainsString("„Jetzt bestätigen“:\n[https://pulse.example.com/login](https://pulse.example.com/login)\n\n", $message['body_text']);
+		self::assertStringContainsString("„Alle einchecken“:\n[https://pulse.example.com/login](https://pulse.example.com/login)\n\n", $message['body_text']);
 		self::assertStringContainsString('innerhalb von 2 Tagen', $message['body_text']);
 		self::assertStringContainsString('bis zu 3 weitere Erinnerungen', $message['body_text']);
 	}

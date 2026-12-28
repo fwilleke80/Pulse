@@ -40,7 +40,7 @@ ob_start();
 ?>
 <header class="portal-delivery-hero portal-close-hero">
 	<p class="portal-delivery-eyebrow"><?= e__('portal.close.eyebrow') ?></p>
-	<h1><?= e__('portal.close.heading') ?></h1>
+	<?= pulse_heading(__('portal.close.heading'), 'portal.close-confirm', $locale, $currentUser ?? null) ?>
 	<p class="portal-delivery-intro"><?= e__('portal.close.intro') ?></p>
 </header>
 

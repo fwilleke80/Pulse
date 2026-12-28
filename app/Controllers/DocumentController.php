@@ -266,7 +266,7 @@ class DocumentController extends BaseController
 	 */
 	private function FinishTextSave(bool $saved, string $message, string $path): void
 	{
-		if ((string)($_SERVER['HTTP_X_PULSE_DOCUMENT_SAVE'] ?? '') === '1')
+		if ($this->_request->IsDocumentSave())
 		{
 			if ($saved)
 			{

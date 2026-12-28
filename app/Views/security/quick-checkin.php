@@ -17,7 +17,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('quick_checkin.heading') ?></h1>
+<?= pulse_heading(__('quick_checkin.heading'), 'security.quick-checkin', $locale, $currentUser ?? null) ?>
 <p><?= e__('quick_checkin.hint') ?></p>
 
 <form class="stack" data-quick-checkin-form data-passkey-options-url="<?= e($base_url) ?>/quick-check-in/passkey/options" data-passkey-verify-url="<?= e($base_url) ?>/quick-check-in/passkey/verify" data-passkey-unavailable="<?= e__('security.passkeys.browser_unavailable') ?>" data-passkey-cancelled="<?= e__('security.passkeys.cancelled') ?>"<?= !empty($locationRequested) ? ' ' . check_in_location_attributes($locationReverseGeocodeUrl, $locale) : '' ?>>
@@ -25,17 +25,14 @@ ob_start();
 	<?php if (!empty($locationRequested)): ?><?php require __DIR__ . '/../partials/check-in-location.php'; ?><?php endif; ?>
 	<?php if ($hasPasskeys): ?>
 		<button type="button" class="btn-primary btn-check-in" data-quick-passkey><?= e__('quick_checkin.passkey_button') ?></button>
-		<small><?= e__('quick_checkin.passkey_hint') ?></small>
 	<?php else: ?>
 		<div class="notification-disabled-warning" role="status">
 			<strong><?= e__('quick_checkin.no_passkey.heading') ?></strong>
-			<span><?= e__('quick_checkin.no_passkey.message') ?></span>
 		</div>
 	<?php endif; ?>
 	<div class="security-method-status" data-passkey-status hidden></div>
 </form>
 
-<div class="auth-separator"><span><?= e__('quick_checkin.or_password') ?></span></div>
 <p><a class="button btn-secondary" href="<?= e($base_url) ?>/login?quick=1"><?= e__('quick_checkin.password_button') ?></a></p>
 
 <?php

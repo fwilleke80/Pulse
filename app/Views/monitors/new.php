@@ -8,7 +8,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('monitors.add.heading') ?></h1>
+<?= pulse_heading(__('monitors.add.heading'), 'monitors.new', $locale, $currentUser ?? null) ?>
 
 <form method="post" action="<?= e($base_url) ?>/monitors/create">
 	<?= csrf_field() ?>

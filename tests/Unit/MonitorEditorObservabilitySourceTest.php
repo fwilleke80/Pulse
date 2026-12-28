@@ -66,19 +66,19 @@ final class MonitorEditorObservabilitySourceTest extends TestCase
 	public function testDocumentsUseCompactListAndDedicatedEditor(): void
 	{
 		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/monitors/edit.php');
 		$editor = (string)file_get_contents($root . '/app/Views/documents/editor.php');
 		$routes = (string)file_get_contents($root . '/public/index.php');
 		$script = (string)file_get_contents($root . '/public/assets/app.js');
 
-		self::assertStringContainsString('document-library-list', $view);
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
+		self::assertStringContainsString('data-document-table', $view);
 		self::assertStringContainsString('document-library-add-actions', $view);
 		self::assertStringContainsString('data-document-upload-toggle', $view);
 		self::assertStringContainsString('data-document-upload-panel', $view);
 		self::assertStringContainsString('data-document-upload-toggle', $script);
 		self::assertStringNotContainsString('document-upload-disclosure', $view);
-		self::assertStringContainsString('monitors.documents.list.modified', $view);
-		self::assertStringContainsString('monitors.documents.list.text_size', $view);
+		self::assertStringContainsString('data-document-sort="name"', $view);
+		self::assertStringContainsString('data-document-sort="size"', $view);
 		self::assertStringContainsString("Get('/monitors/documents/text/new'", $routes);
 		self::assertStringContainsString("Get('/monitors/documents/edit'", $routes);
 		self::assertStringContainsString('document-editor-form', $editor);

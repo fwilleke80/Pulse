@@ -25,7 +25,10 @@ final class ArchivedMonitorReadOnlySourceTest extends TestCase
 		self::assertStringContainsString('monitor-readonly-fieldset', $view);
 		self::assertStringContainsString('$isArchived ? \' disabled\' : \'\'', $view);
 		self::assertStringContainsString('if (!$isArchived):', $view);
-		self::assertStringContainsString('data-settings-tabs="details,schedule,recipients,escalation,messages,review"', $view);
+		$archived = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit', true);
+		self::assertStringContainsString('class="monitor-readonly-fieldset" disabled', $archived);
+		self::assertStringNotContainsString('data-settings-save-bar', $archived);
+		self::assertStringContainsString('/monitors/reset-reactivate', $archived);
 		self::assertStringContainsString('monitors/reset-reactivate', $view);
 		self::assertStringContainsString('$actionAllowDelete && $actionStatus !== \'archived\'', $actions);
 	}

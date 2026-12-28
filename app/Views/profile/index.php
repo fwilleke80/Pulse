@@ -25,7 +25,7 @@ if ($restrictedAccount) { $activeTab = $passwordRequired ? 'password' : 'securit
 $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 ?>
 
-<h1><?= e__('profile.heading') ?></h1>
+<?= pulse_heading(__('profile.heading'), $restrictedAccount ? 'restricted' : 'profile.index', $locale, $currentUser ?? null, $activeTab) ?>
 <?php if ($passwordRequired): ?><div class="flash flash-warning" role="alert"><?= e__('accounts.password_required') ?></div><?php endif; ?>
 <?php if ($totpRequired): ?><div class="flash flash-warning" role="alert"><?= e__('accounts.totp_required') ?></div><?php endif; ?>
 
@@ -99,12 +99,10 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 	</form>
 </section>
 
-
 <?php endif; ?>
 <?php if (!$passwordRequired): ?>
 <section class="stack monitor-tab-panel<?= $activeTab === 'security' ? ' is-active' : '' ?>" id="profile-panel-security" role="tabpanel" aria-labelledby="profile-tab-security" data-tab-panel="security"<?= $activeTab === 'security' ? '' : ' hidden' ?>>
 	<h2><?= e__('security.heading') ?></h2>
-	<p><?= e__('security.hint') ?></p>
 
 	<?php if ($totpEnabled): ?>
 		<section class="recovery-readiness-card<?= $recoveryReady ? ' is-ready' : ' needs-attention' ?>" aria-labelledby="recovery-readiness-heading">
@@ -325,7 +323,6 @@ $recoveryReady = $totpEnabled && $hasPasskey && $recoveryCodesRemaining > 3;
 <?php endif; ?>
 
 </div>
-
 
 <?php
 $content = ob_get_clean();

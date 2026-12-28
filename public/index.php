@@ -137,7 +137,8 @@ $securityPolicyConfig['location'] = (array)($config['location'] ?? []);
 (new SecurityHeaders())->Apply($request, $securityPolicyConfig);
 header('Cache-Control: no-store');
 
-$view->SetGlobals(['flash' => $session->PullFlash()], true);
+// Reading help in a panel must leave pending feedback for the originating page.
+$view->SetGlobals(['flash' => $request->Path() === '/help' ? null : $session->PullFlash()], true);
 
 if ($request->Method() === 'POST' && !$csrf->IsValid($request->PostString('_csrf_token', 128)))
 {
@@ -174,7 +175,7 @@ if (is_array($gateUser))
 			$allowedPost = array_merge($allowedPost, ['/security/totp/setup', '/security/totp/confirm',
 				'/security/totp/cancel', '/security/totp/recovery/acknowledge']);
 		}
-		$allowed = ($request->Method() === 'GET' && $request->Path() === '/profile')
+		$allowed = ($request->Method() === 'GET' && in_array($request->Path(), ['/profile', '/help'], true))
 			|| ($request->Method() === 'POST' && in_array($request->Path(), $allowedPost, true));
 		if (!$allowed)
 		{
@@ -355,6 +356,20 @@ $router->Get('/emergency-stop', [$emergencyStopController, 'Show']);
 $router->Post('/emergency-stop/confirm', [$emergencyStopController, 'Confirm']);
 $router->Post('/emergency-stop/dashboard', [$emergencyStopController, 'StopDashboard']);
 $router->Post('/emergency-stop/reactivate', [$emergencyStopController, 'Reactivate']);
+// Authorize each request independently, including direct links and panel requests.
+$router->Get('/help', static function () use ($request, $container, $view, $gateUser, $requiredAccountAction, $markdownRenderer): string
+{
+	$language = $request->QueryString('lang');
+	if (!in_array($language, $container['languageCatalog']->Locales(), true))
+	{
+		$language = $container['locale'];
+	}
+	setTranslator(new \Pulse\Core\Translator(dirname(__DIR__) . '/app/Lang', $language));
+	$parameters = array_filter(['topic' => $request->QueryString('topic'), 'q' => $request->QueryString('q', 512)], 'strlen');
+	$view->SetGlobals(['locale' => $language, 'currentTarget' => '/help?' . http_build_query($parameters)], true);
+	$library = pulse_help_library($language, $requiredAccountAction === null ? $gateUser : null);
+	return (new \Pulse\Controllers\HelpController($view, $request, $markdownRenderer, $library))->Show();
+});
 $router->Get('/about', [$homeController, 'About']);
 $router->Get('/imprint', [$homeController, 'Imprint']);
 $router->Get('/health', [$homeController, 'Health']);

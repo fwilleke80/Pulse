@@ -63,7 +63,7 @@ final class EditorUiConsistencySourceTest extends TestCase
 	/** @brief Ensures safety-contact placeholder help follows each message body field. */
 	public function testSafetyPlaceholderHelpAppearsBelowBodyFields(): void
 	{
-		$view = (string)file_get_contents(dirname(__DIR__, 2) . '/app/Views/monitors/edit.php');
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
 		$invitationBody = strpos($view, 'name="safety_invitation_body_');
 		$reminderBody = strpos($view, 'name="safety_reminder_body_');
 		$this->assertNotFalse($invitationBody);

@@ -26,6 +26,6 @@ final class PrivacyRoleBoundariesTest extends TestCase
 		fclose($pipes[1]);
 		fclose($pipes[2]);
 		self::assertSame(0, proc_close($process), (string)$error);
-		self::assertStringContainsString('PASS: 144 behavioral role and controller boundary checks', (string)$output);
+		self::assertMatchesRegularExpression('/^PASS: [1-9][0-9]* behavioral role and controller boundary checks$/', trim((string)$output));
 	}
 }

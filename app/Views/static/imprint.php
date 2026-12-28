@@ -13,7 +13,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('imprint.heading') ?></h1>
+<?= pulse_heading(__('imprint.heading'), 'static.imprint', $locale, $currentUser ?? null) ?>
 <p><?= __('imprint.contact.message') ?></p>
 
 <?php

@@ -33,9 +33,11 @@ A single contact can be a recipient on one monitor, a safety contact on another,
 
 ## Dashboard and check-ins
 
-The dashboard gives you the operational overview: monitor counts, monitor states, each monitor's **Next action**, the **Check in now** action, and recent activity. When a monitor is already awaiting confirmation, **Next action** advances beyond the original due date and shows the next reminder or escalation step that Pulse will attempt, together with its eligibility time.
+The dashboard gives you the operational overview: monitor counts, monitor states, each monitor's **Next action**, the **Check in all** action, and recent activity. When a monitor is already awaiting confirmation, **Next action** advances beyond the original due date and shows the next reminder or escalation step that Pulse will attempt, together with its eligibility time.
 
-**Check in now** confirms every monitor that currently participates in normal monitoring. Each of those monitors starts a fresh interval from the time of the check-in.
+Use **Check in** in a monitor’s Overview to check in just that monitor.
+
+On the dashboard and monitor list, **Check in all** confirms every monitor that currently participates in normal monitoring. Each of those monitors starts a fresh interval from the time of the check-in.
 
 You do not have to wait until a monitor is due. Checking in early simply proves that you are present now and restarts its interval.
 
@@ -109,22 +111,21 @@ After creation, Pulse opens the full Monitor Editor.
 
 ## The Monitor Editor
 
-The Monitor Editor has **eight top-level tabs**, in this order:
+The Monitor Editor has **seven top-level tabs**, in this order:
 
-1. **Status**
+1. **Overview**
 2. **Basic**
 3. **Schedule**
 4. **Documents**
 5. **Recipients**
 6. **Safety & escalation**
 7. **Messages & content**
-8. **Review & activation**
 
 Warnings appear directly on relevant tabs when configuration needs attention.
 
-### 1. Status
+### 1. Overview
 
-Status is a read-only operational view. It distinguishes an expected lifecycle state, such as **Awaiting check-in**, from a monitor-specific delivery or release problem that needs attention. The summary cards show the current state, the most recent meaningful lifecycle event, and the next automatic action. Below them, **What happens next** follows the remainder of the current cycle through the safety-contact decision as well as final recipient release. Exact owner-stage times are shown directly. Before safety-contact invitations have actually been delivered, later safety reminders and expiry are shown as relative/conditional steps rather than pretending their final timestamps are already known. If enough safety contacts confirm, Pulse closes that cycle and schedules a new check-in; otherwise the safety window eventually expires and recipient release begins. Scheduled times are eligibility times; the actual action occurs on the next successful cron/mail-worker run. Installation-wide mail and cron health remain available in Administration rather than being duplicated on each monitor.
+Overview includes status, review and activation controls. It distinguishes an expected lifecycle state, such as **Awaiting check-in**, from a monitor-specific delivery or release problem that needs attention. The summary cards show the current state, the most recent meaningful lifecycle event, and the next automatic action. Below them, **What happens next** follows the remainder of the current cycle through the safety-contact decision as well as final recipient release. Exact owner-stage times are shown directly. Before safety-contact invitations have actually been delivered, later safety reminders and expiry are shown as relative/conditional steps rather than pretending their final timestamps are already known. If enough safety contacts confirm, Pulse closes that cycle and schedules a new check-in; otherwise the safety window eventually expires and recipient release begins. Delivery times can vary. Installation-wide mail and cron health remain available in Administration rather than being duplicated on each monitor.
 
 Archived monitors can still be opened and inspected, but their monitor configuration is read-only. Use **Reset and reactivate** before changing an archived monitor.
 
@@ -204,7 +205,7 @@ For a safety-contact gate, configure:
 - **Postpone by days**
 - **Maximum consecutive safety postponements** (`0` = unlimited, the existing default)
 
-Pulse explains each timing value directly below its field. If **Confirmations required** is greater than the number of selected safety contacts that currently have at least one checked email address, the editor and Review tab show an advisory warning. You may still save an incomplete setup and return to finish it, but it cannot reach that confirmation threshold until enough eligible contacts are selected.
+Pulse explains each timing value directly below its field. If **Confirmations required** is greater than the number of selected safety contacts that currently have at least one checked email address, the editor and Overview tab show an advisory warning. You may still save an incomplete setup and return to finish it, but it cannot reach that confirmation threshold until enough eligible contacts are selected.
 
 A safety contact can only postpone escalation. They cannot make recipient notification happen sooner, see recipient messages, or access documents.
 
@@ -271,7 +272,7 @@ The generic Page introduction remains plain text and supports `{name}`, `{owner}
 
 In Markdown-capable fields, ending a source line with **two spaces** forces a line break without starting a new paragraph.
 
-### 8. Review & activation
+### Review and activation on Overview
 
 Use this tab as the final configuration summary. It shows counts, escalation policy, next due time, and important warnings.
 
@@ -397,13 +398,13 @@ Portals with an automatic expiry do not show this option.
 
 ### Pause and resume
 
-Use **Pause** when a monitor temporarily should not expect check-ins. Pausing closes the current active cycle and removes its due date. The monitor is excluded from **Check in now** and from normal cron progression.
+Use **Pause** when a monitor temporarily should not expect check-ins. Pausing closes the current active cycle and removes its due date. The monitor is excluded from **Check in all** and from normal cron progression.
 
 **Resume** starts a fresh schedule from the time of the resume. Time spent paused does not make the monitor immediately overdue.
 
 ### After escalation
 
-Escalation is a terminal state for that monitoring cycle. Escalated monitors do not count toward **Need attention** and are not included in **Check in now**.
+Escalation is a terminal state for that monitoring cycle. Escalated monitors do not count toward **Need attention** and are not included in **Check in all**.
 
 Choose **Reset and reactivate** to start a new monitoring cycle using the same monitor configuration. Existing recipient deliveries from the previous escalation retain their own portal/revocation/expiry state.
 
@@ -482,7 +483,7 @@ The normal password remains available, but password sign-in includes the TOTP st
 
 Quick check-in is the recommended low-friction way to acknowledge routine Pulse reminders. When an administrator enables **Enable passkey quick check-in**, the built-in owner reminder templates use `{quickcheckin}` to place the quick-check-in link explicitly in the template. Custom templates can use `{quickcheckin}` for the localized optional block or `{quickurl}` for a custom link. The URL contains a random, expiring, single-use pointer tied to the monitoring cycle that created the reminder. Opening the URL alone does not check anything in.
 
-The normal flow is simply: open the reminder on a device with a Pulse passkey, activate **Quick check-in**, approve Face ID, Touch ID, Windows Hello, or the available authenticator, and Pulse performs the same global check-in as **Check in now**, confirming all active monitors at once. If the passkey is unavailable or fails, choose the password fallback; when TOTP is enabled, complete its code step before Pulse performs the check-in.
+The normal flow is simply: open the reminder on a device with a Pulse passkey, activate **Quick check-in**, approve Face ID, Touch ID, Windows Hello, or the available authenticator, and Pulse performs the same global check-in as **Check in all**, confirming all active monitors at once. If the passkey is unavailable or fails, choose the password fallback; when TOTP is enabled, complete its code step before Pulse performs the check-in.
 
 Because quick check-in is intended to remove friction, do not wait for an urgent reminder to discover that a particular device has no usable passkey. Verify passkey availability on the devices you actually carry or use, then rehearse the flow.
 

@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); ob_start(); ?>
-<h1><?= e__($invitation ? 'accounts.invitation_heading' : 'accounts.verification_heading') ?></h1>
+<?= pulse_heading(__($invitation ? 'accounts.invitation_heading' : 'accounts.verification_heading'), 'account.confirm', $locale, $currentUser ?? null) ?>
 <?php if (!$valid): ?>
 <p role="alert"><?= e__('accounts.invalid_token') ?></p>
 <?php else: ?>

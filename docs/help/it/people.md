@@ -1,0 +1,5 @@
+# Destinatari
+
+Spunta i contatti per la notifica finale. Togli la spunta per escluderli. Ordinare per nome o assegnazione cambia solo la vista. L’aggiunta non invia messaggi.
+
+Controlla lingua, numero di documenti e avvisi di ogni scheda. Apri il destinatario per impostare e-mail e portale. Scegli separatamente i contatti di sicurezza.

@@ -69,15 +69,17 @@ final class UiSimplificationAndRecoverySourceTest extends TestCase
 		self::assertStringContainsString('margin: 1rem clamp(-1rem, -2vw, 0rem) 0;', $styles);
 	}
 
-	/** @brief Ensures recipient document assignments use responsive compact cards. */
-	public function testRecipientDocumentsUseResponsiveCards(): void
+	/** @brief Ensures recipient document assignments use a scrollable table and responsive picker. */
+	public function testRecipientDocumentsUseResponsivePicker(): void
 	{
-		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/recipients/edit.php');
-		$styles = (string)file_get_contents($root . '/public/assets/style.css');
-
-		self::assertStringContainsString('recipient-document-content', $view);
-		self::assertStringContainsString('grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));', $styles);
+		$view = \Pulse\Tests\Support\EditorFixture::Render('recipients.edit');
+		self::assertStringContainsString('data-assigned-documents', $view);
+		self::assertStringContainsString('class="table-scroll"', $view);
+		self::assertStringContainsString('data-assign-dialog', $view);
+		self::assertStringContainsString('data-assign-search', $view);
+		self::assertStringNotContainsString('PRIVATE_DESCRIPTION', $view);
+		$styles = (string)file_get_contents(dirname(__DIR__, 2) . '/public/assets/style.css');
+		self::assertMatchesRegularExpression('/\.assign-documents-dialog\s*\{[^}]*width:.*100vw[^}]*overflow: auto;/s', $styles);
 	}
 
 	/** @brief Ensures optional TOTP accounts receive actionable, non-bypass recovery guidance. */

@@ -9,7 +9,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 <section class="global-check-in-card emergency-card">
-	<h1><?= e__('emergency.link.heading') ?></h1>
+	<?= pulse_heading(__('emergency.link.heading'), 'emergency.confirm', $locale, $currentUser ?? null) ?>
 	<?php if (is_array($warning)): ?>
 		<p><?= e__('emergency.link.description', ['monitor' => (string)$warning['monitor_name']]) ?></p>
 		<form method="post" action="<?= e($base_url) ?>/emergency-stop/confirm">

@@ -64,7 +64,7 @@ ob_start();
 
 <header class="portal-delivery-hero">
 	<p class="portal-delivery-eyebrow"><?= e__('portal.access.eyebrow') ?></p>
-	<h1><?= e__('portal.access.heading_owner', ['owner' => (string)$delivery['owner_name']]) ?></h1>
+	<?= pulse_heading(__('portal.access.heading_owner', ['owner' => (string)$delivery['owner_name']]), 'portal.access', $locale, $currentUser ?? null) ?>
 	<p class="portal-delivery-intro"><?= nl2br(e($portalIntro)) ?></p>
 	<?php if (!empty($delivery['portal_expires_at'])): ?>
 		<p class="portal-availability-note"><?= e__('portal.access.available_until', ['date' => format_datetime((string)$delivery['portal_expires_at'])]) ?></p>

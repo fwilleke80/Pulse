@@ -39,9 +39,10 @@ $activityTranslationKeys = [
 ob_start();
 ?>
 
+<?= pulse_heading(__('activity.heading'), 'home.activity', $locale, $currentUser ?? null) ?>
 <div class="section-title-row">
 	<div>
-		<h1><?= e__('activity.heading') ?></h1>
+
 		<p><?= e__('activity.summary', ['count' => $total]) ?></p>
 	</div>
 	<a href="<?= e($base_url) ?>/"><?= e__('activity.back') ?></a>

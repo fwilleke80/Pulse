@@ -124,6 +124,15 @@ final class ApplicationLogReaderTest extends TestCase
 		}
 	}
 
+	/** @brief Exactly 24 hours is acceptable; the first second beyond is stale. */
+	public function testCronHealthBoundaryIsDeterministic(): void
+	{
+		$now = 1800000000;
+		self::assertSame('recent', CronHealth::Status(gmdate('Y-m-d H:i:s', $now - 86400), $now));
+		self::assertSame('stale', CronHealth::Status(gmdate('Y-m-d H:i:s', $now - 86401), $now));
+		self::assertSame('never', CronHealth::Status('unparseable timestamp', $now));
+	}
+
 	/** @brief A stale or never-successful cron cannot be classified as healthy. */
 	public function testCronHealthUsesSameThresholdAcrossSurfaces(): void
 	{

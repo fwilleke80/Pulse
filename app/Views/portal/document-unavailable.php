@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 ob_start();
 ?>
-<h1><?= e__('portal.document_unavailable.heading') ?></h1>
+<?= pulse_heading(__('portal.document_unavailable.heading'), 'portal.document-unavailable', $locale, $currentUser ?? null) ?>
 <p><?= e__('portal.document_unavailable.message') ?></p>
 <?php
 $content = ob_get_clean();

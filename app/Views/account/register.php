@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); ob_start(); ?>
-<h1><?= e__('accounts.register_heading') ?></h1>
+<?= pulse_heading(__('accounts.register_heading'), 'account.register', $locale, $currentUser ?? null) ?>
 <p><?= e__('accounts.register_hint') ?></p>
 <form method="post" action="<?= e($base_url) ?>/register" class="stack">
 <?= csrf_field() ?>

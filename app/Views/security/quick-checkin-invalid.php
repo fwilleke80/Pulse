@@ -8,11 +8,13 @@
 
 declare(strict_types=1);
 
+/** @var string $base_url */
 ob_start();
 ?>
 
-<h1><?= e__('quick_checkin.invalid_heading') ?></h1>
+<?= pulse_heading(__('quick_checkin.invalid_heading'), 'security.quick-checkin-invalid', $locale, $currentUser ?? null) ?>
 <p><?= e__('quick_checkin.invalid') ?></p>
+<a class="button btn-primary" href="<?= e($base_url) ?>/"><?= e__('nav.dashboard') ?></a>
 
 <?php
 $content = ob_get_clean();

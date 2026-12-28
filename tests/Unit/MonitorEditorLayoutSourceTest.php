@@ -18,7 +18,6 @@ final class MonitorEditorLayoutSourceTest extends TestCase
 	public function testArchivedMonitorDoesNotRenderSaveBar(): void
 	{
 		$root = dirname(__DIR__, 2);
-		$view = (string)file_get_contents($root . '/app/Views/monitors/edit.php');
 		$styles = (string)file_get_contents($root . '/public/assets/style.css');
 		$saveBarStart = strpos($styles, '.editor-save-bar');
 		self::assertIsInt($saveBarStart);
@@ -26,9 +25,10 @@ final class MonitorEditorLayoutSourceTest extends TestCase
 		self::assertIsInt($saveBarEnd);
 		$saveBarStyles = substr($styles, $saveBarStart, $saveBarEnd - $saveBarStart);
 
-		self::assertStringContainsString('<?php if (!$isArchived): ?>', $view);
+		self::assertStringNotContainsString('data-settings-save-bar', \Pulse\Tests\Support\EditorFixture::Render('monitors.edit', true));
+		$view = \Pulse\Tests\Support\EditorFixture::Render('monitors.edit');
 		self::assertStringContainsString('class="editor-save-bar"', $view);
-		self::assertStringContainsString('data-settings-tabs="details,schedule,recipients,escalation,messages,review"', $view);
+		self::assertStringContainsString('data-settings-tabs="details,schedule,recipients,escalation,messages"', $view);
 		self::assertStringNotContainsString('position: sticky', $saveBarStyles);
 		self::assertStringNotContainsString('bottom:', $saveBarStyles);
 	}
@@ -55,7 +55,9 @@ final class MonitorEditorLayoutSourceTest extends TestCase
 		self::assertStringContainsString('dirtyMessageSections', $script);
 		self::assertStringContainsString("data.set('async_save', '1')", $script);
 		self::assertStringContainsString('monitorSettingsForm.submit()', $script);
-		self::assertStringContainsString('MessageSaveJson(false, false, $validationError)', (string)file_get_contents($root . '/app/Controllers/MonitorController.php'));
+		$controller = (string)file_get_contents($root . '/app/Controllers/MonitorController.php');
+		self::assertMatchesRegularExpression('/MessageSaveJson\(\s*false,\s*false,.*portal_expiry\.invalid/', $controller);
+		self::assertMatchesRegularExpression('/MessageSaveJson\(\s*true,\s*\$hasDraftIssues,/', $controller);
 	}
 
 }

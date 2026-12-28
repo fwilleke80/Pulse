@@ -1,3 +1,32 @@
+## 1.6.1 - 2026-12-28
+
+- Organize 76 articles in each language around pages and tabs. Add parent chapters, task guides, breadcrumbs, search aliases, troubleshooting and a glossary. Preserve existing topic IDs.
+- Read the hierarchy and page mappings from a shared manifest. Apply inherited permissions to all navigation, direct access and search. Restrict Maintenance to the superuser.
+- Place contextual Help beside the page heading. Update its target when switching tabs and close on outside clicks without discarding drafts.
+- Restore spacing after Activation and align the three timing cards in Monitor Overview. No changes to monitoring, mail or database migrations.
+
+## 1.6.0 - 2026-12-28
+
+- Add searchable Markdown help, contextual panels and four tutorials in English, German, French and Italian.
+- Filter topics, search, links and direct requests by account role. Keep administrative help outside the public directory.
+- Align the offline guides with the monitor editor. No migration or changes to delivery rules.
+
+## 1.5.12 - 2026-12-27
+
+- Read the asynchronous document save header through Request. Preserve the existing HTML and JSON responses.
+- Run integration tests against production migrations in an empty dedicated test database. Exercise the multiuser upgrade with existing accounts and verify the earliest owner's protection.
+- Record safety invitation delivery through the queue repository and check that the timer starts only after the final invitation. Test due notice and reminder ordering through the scheduler and a recording mail transport.
+- Render active and archived editors for regression checks. Verify current tabs, document actions, the assignment picker and versioned assets. Replace fixed migration and privacy check totals with checks of the migrations and harness result.
+- Fix test warnings about obsolete field names and variable interpolation. Document the existing PHP and JavaScript checks. No change to production migrations, mail delivery or monitoring rules.
+
+## 1.5.11 - 2026-12-27
+
+- Distinguish global and individual check-ins in all four languages. Align built-in reminder emails and documentation with the new actions.
+- Remove redundant instructions from the dashboard, monitor and document editors, sign-in flow and administration. Keep meaningful pause, release, storage and delivery warnings.
+- Explain monitoring interruptions in everyday language and retain administrator links to diagnostics. Add a dashboard link for unavailable quick check-ins.
+- Complete French and Italian translations for accounts, document assignments, validation and portal sections. Check catalog and placeholder parity in PHPUnit.
+- No database migration or changes to check-in, notification or escalation logic. Existing custom templates are unchanged.
+
 ## 1.5.10 - 2026-11-07
 
 - Fix and harden the mandatory password-change form: “Show passwords” now controls the current, new and confirmation fields as a single form-scoped group. Keep password-mismatch validation independent of visibility and explicitly initialize the checkbox state.

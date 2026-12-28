@@ -161,9 +161,10 @@ $lastMonitorEvent = $monitorHistory[0] ?? null;
 ob_start();
 ?>
 
+<?= pulse_heading(__('monitors.edit.heading'), 'monitors.edit', $locale, $currentUser ?? null, $activeTab) ?>
 <div class="editor-heading">
 	<div>
-		<h1><?= e__('monitors.edit.heading') ?></h1>
+
 		<p class="form-hint"><?= e__('monitors.edit.intro') ?></p>
 	</div>
 	<span class="status-badge status-<?= e($currentStatus) ?>"><?= e__(!$isArchived && !empty($monitor['emergency_stopped_at']) ? 'monitors.overview.emergency' : 'monitors.status.' . $currentStatus) ?></span>
@@ -221,7 +222,6 @@ ob_start();
 		</div>
 		<div class="section-heading">
 			<h2><?= e__('monitors.tabs.overview') ?></h2>
-			<p><?= e__('monitors.overview.hint') ?></p>
 		</div>
 
 		<?php
@@ -249,7 +249,6 @@ ob_start();
 				<span><?= e__('monitors.status.summary.' . $currentStatus) ?></span>
 			</div>
 		<?php endif; ?>
-
 
 		<?php if (!$isArchived && empty($monitor['is_paused']) && empty($monitor['emergency_stopped_at']) && $currentStatus !== 'escalated'): ?>
 		<form method="post" action="<?= e($base_url) ?>/monitors/check-in"<?= !empty($monitor['location_check_in_enabled']) ? ' ' . check_in_location_attributes($locationReverseGeocodeUrl, $locale) : '' ?>>
@@ -328,17 +327,16 @@ ob_start();
 			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=recipients"><strong><?= $messageOverrideCount ?></strong><span><?= e__('monitors.review.overrides') ?></span></a>
 			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=documents"><strong><?= count($documents) ?></strong><span><?= e__('monitors.review.documents') ?></span></a>
 			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=escalation"><strong><?= e__('monitors.escalation.policy.' . (string)$monitor['escalation_policy']) ?></strong><span><?= e__('monitors.review.escalation') ?></span></a>
-			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=schedule"><strong><?= (int)$monitor['check_interval_days'] ?></strong><span><?= e__('monitors.overview.interval') ?></span></a>
 		</div>
 
-		<div class="review-grid">
-		<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=schedule"><strong><?= (int)$monitor['max_reminders'] ?></strong><span><?= e__('monitors.overview.reminders') ?></span></a>
-		<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=escalation"><strong><?= count($safetyContactIds) ?></strong><span><?= e__('monitors.overview.safety_contacts') ?></span></a>
+		<div class="review-grid monitor-timing-grid">
+			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=schedule"><strong><?= (int)$monitor['check_interval_days'] ?></strong><span><?= e__('monitors.overview.interval') ?></span></a>
+			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=schedule"><strong><?= (int)$monitor['max_reminders'] ?></strong><span><?= e__('monitors.overview.reminders') ?></span></a>
+			<a class="review-stat overview-summary-link" href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=escalation"><strong><?= count($safetyContactIds) ?></strong><span><?= e__('monitors.overview.safety_contacts') ?></span></a>
 		</div>
 
 		<section class="configuration-block monitor-status-plan">
 			<h3><?= e__('monitors.status.next.heading') ?></h3>
-			<p class="form-hint"><?= e__('monitors.status.next.hint') ?></p>
 			<?php if ($futurePlan === []): ?>
 				<p><?= e__('monitors.status.next.none') ?></p>
 			<?php else: ?>
@@ -379,7 +377,6 @@ ob_start();
 					<?php endforeach; ?>
 				</ol>
 			<?php endif; ?>
-			<p class="form-hint"><?= e__('monitors.status.next.cron_note') ?></p>
 		</section>
 
 		<section class="configuration-block monitor-status-history">
@@ -413,7 +410,6 @@ ob_start();
 	<section id="monitor-tab-details" class="monitor-tab-panel<?= $activeTab === 'details' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="details"<?= $activeTab === 'details' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('monitors.tabs.details') ?></h2>
-			<p><?= e__('monitors.details.hint') ?></p>
 		</div>
 
 		<label for="name"><?= e__('monitors.edit.name') ?></label>
@@ -426,7 +422,6 @@ ob_start();
 	<section id="monitor-tab-schedule" class="monitor-tab-panel<?= $activeTab === 'schedule' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="schedule"<?= $activeTab === 'schedule' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('monitors.tabs.schedule') ?></h2>
-			<p><?= e__('monitors.schedule.hint') ?></p>
 		</div>
 
 		<div class="field-grid field-grid-four">
@@ -497,7 +492,6 @@ ob_start();
 		<div class="section-heading document-library-heading">
 			<div>
 				<h2><?= e__('monitors.tabs.documents') ?></h2>
-				<p><?= e__('monitors.documents.library_hint') ?></p>
 			</div>
 			<?php if (!$isArchived): ?>
 				<div class="document-library-add-actions">
@@ -532,10 +526,8 @@ ob_start();
 		<?php endif; ?>
 
 		<div class="privacy-note">
-			<strong><?= e__('monitors.documents.assignment_heading') ?></strong>
 			<?= e__('monitors.documents.assignment_hint') ?>
 		</div>
-
 
 		<?php if (!$isArchived): ?>
 		<p class="form-hint document-drop-hint"><?= e__('documents.drop.hint') ?></p>
@@ -563,7 +555,6 @@ ob_start();
 		</div>
 
 		<div class="privacy-note recipient-assignment-note">
-			<strong><?= e__('monitors.contacts.silent.heading') ?></strong>
 			<?= e__('monitors.contacts.silent.message') ?>
 		</div>
 
@@ -666,7 +657,6 @@ ob_start();
 	<section id="monitor-tab-escalation" class="monitor-tab-panel<?= $activeTab === 'escalation' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="escalation"<?= $activeTab === 'escalation' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('monitors.tabs.escalation') ?></h2>
-			<p><?= e__('monitors.escalation.hint') ?></p>
 		</div>
 
 		<div class="configuration-block">
@@ -740,9 +730,7 @@ ob_start();
 	<section id="monitor-tab-messages" class="monitor-tab-panel monitor-messages-panel<?= $activeTab === 'messages' ? ' is-active' : '' ?>" role="tabpanel" data-tab-panel="messages"<?= $activeTab === 'messages' ? '' : ' hidden' ?>>
 		<div class="section-heading">
 			<h2><?= e__('monitors.tabs.messages_content') ?></h2>
-			<p><?= e__('monitors.messages_content.hint') ?></p>
 		</div>
-
 
 		<form id="monitor-messages-form" method="post" action="<?= e($base_url) ?>/monitors/messages/update" data-monitor-messages-form data-save-error="<?= e__('monitors.messages.save_error') ?>">
 			<?= csrf_field() ?>
@@ -755,7 +743,6 @@ ob_start();
 						<a href="<?= e($base_url) ?>/monitors/edit?id=<?= (int)$monitor['id'] ?>&amp;tab=messages&amp;section=<?= e($sectionName) ?>" class="monitor-tab-link editor-subtab-link<?= $activeMessageSection === $sectionName ? ' is-active' : '' ?>" role="tab" data-subtab-target="<?= e($sectionName) ?>" aria-selected="<?= $activeMessageSection === $sectionName ? 'true' : 'false' ?>"><?= e__($translationKey) ?></a>
 					<?php endforeach; ?>
 				</div>
-
 
 				<section class="editor-subtab-panel" data-subtab-panel="owner"<?= $activeMessageSection === 'owner' ? '' : ' hidden' ?>>
 					<h3><?= e__('monitors.messages.owner.heading') ?></h3>
@@ -909,7 +896,6 @@ ob_start();
 							<option value="custom"<?= $portalExpiryMode === 'custom' ? ' selected' : '' ?>><?= e__('monitors.messages.portal_expiry.custom') ?></option>
 						</select>
 						<div data-portal-expiry-custom<?= $portalExpiryMode === 'custom' ? '' : ' hidden' ?>><label for="recipient_portal_expiry_custom_days"><?= e__('monitors.messages.portal_expiry.custom_days') ?></label><input type="number" id="recipient_portal_expiry_custom_days" name="recipient_portal_expiry_custom_days" min="1" max="3650" value="<?= $portalExpiryMode === 'custom' ? (int)$portalExpiryDays : 90 ?>"></div>
-						<p class="form-hint"><?= e__('monitors.messages.portal_expiry.starts_on_send') ?></p>
 					</div>
 				</section>
 			</div>

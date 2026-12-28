@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 ob_start();
 ?>
-<h1><?= e__('portal.invalid.heading') ?></h1>
+<?= pulse_heading(__('portal.invalid.heading'), 'portal.invalid', $locale, $currentUser ?? null) ?>
 <p><?= e__('portal.invalid.message') ?></p>
 <?php
 $content = ob_get_clean();

@@ -53,7 +53,7 @@ final class AdministrationSourceTest extends TestCase
 		$view = (string)file_get_contents($root . '/app/Views/administration/index.php');
 
 		self::assertStringContainsString('data-monitor-tabs', $view);
-		self::assertStringContainsString('class="monitor-tabs monitor-primary-tabs"', $view);
+		self::assertStringContainsString('monitor-tabs monitor-primary-tabs', $view);
 		self::assertStringContainsString('tab-warning-indicator', $view);
 		self::assertStringContainsString('administration-health-summary', $view);
 	}
@@ -111,7 +111,11 @@ final class AdministrationSourceTest extends TestCase
 		$view = (string)file_get_contents($root . '/app/Views/administration/index.php');
 
 		self::assertStringContainsString('LastSuccessfulCronRun()', $controller);
-		self::assertStringContainsString('> 86400', $controller);
+		self::assertStringContainsString('CronHealth::Status', $controller);
+		$start = '2026-01-01 00:00:00';
+		$now = (int)strtotime($start . ' UTC');
+		self::assertSame('recent', \Pulse\Services\CronHealth::Status($start, $now + 86400));
+		self::assertSame('stale', \Pulse\Services\CronHealth::Status($start, $now + 86401));
 		self::assertStringContainsString('administration.health.cron_never_run', $controller);
 		self::assertStringContainsString('administration.health.cron_stale', $controller);
 		self::assertStringContainsString('administration.cron.last_successful', $view);

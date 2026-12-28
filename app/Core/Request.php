@@ -223,4 +223,10 @@ final class Request
 		return strtolower((string)($this->_server['HTTPS'] ?? '')) === 'on'
 			|| (string)($this->_server['SERVER_PORT'] ?? '') === '443';
 	}
+
+	/** @brief Identify the document editor's asynchronous save request. */
+	public function IsDocumentSave(): bool
+	{
+		return ($this->_server['HTTP_X_PULSE_DOCUMENT_SAVE'] ?? null) === '1';
+	}
 }

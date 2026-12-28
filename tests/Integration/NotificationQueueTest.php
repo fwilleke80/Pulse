@@ -11,56 +11,63 @@ declare(strict_types=1);
 namespace Pulse\Tests\Integration;
 
 use PDO;
-use PHPUnit\Framework\TestCase;
-use Pulse\Core\Database;
 use Pulse\Core\Logger;
+use Pulse\Core\NotificationLanguage;
 use Pulse\Mail\MailTransportException;
 use Pulse\Mail\MailTransportInterface;
 use Pulse\Repositories\MailQueueRepository;
+use Pulse\Repositories\MessageRepository;
+use Pulse\Services\EscalationService;
 use Pulse\Services\MailQueueWorker;
+use Pulse\Services\MonitorExecutionService;
+use Pulse\Services\MonitorStateMachine;
+use Pulse\Services\NotificationComposer;
+use Pulse\Services\NotificationScheduler;
+use Pulse\Services\QuickCheckInService;
+use Pulse\Tests\Support\DatabaseTestCase;
 
-class NotificationQueueTest extends TestCase
+class NotificationQueueTest extends DatabaseTestCase
 {
-	private ?PDO $_connection = null;
 	private ?MailQueueRepository $_queue = null;
 
+	/** @brief Seed the migrated schema with the data used by this test. */
 	protected function setUp(): void
 	{
-		$databaseName = getenv('PULSE_TEST_DB_DATABASE');
-
-		if (!is_string($databaseName) || !str_ends_with($databaseName, '_test'))
-		{
-			self::markTestSkipped('Set PULSE_TEST_DB_DATABASE to a dedicated database ending in _test.');
-		}
-
-		$database = new Database([
-			'host' => getenv('PULSE_TEST_DB_HOST') ?: 'localhost',
-			'port' => (int)(getenv('PULSE_TEST_DB_PORT') ?: 3306),
-			'database' => $databaseName,
-			'username' => getenv('PULSE_TEST_DB_USERNAME') ?: '',
-			'password' => getenv('PULSE_TEST_DB_PASSWORD') ?: '',
-			'charset' => 'utf8mb4',
-		]);
-		$this->_connection = $database->GetConnection();
+		parent::setUp();
+		$database = $this->_database;
 		$this->_queue = new MailQueueRepository($database);
 		$this->CreateFixture();
 	}
 
-	protected function tearDown(): void
+	/** @brief A late scheduler must send the due notice before any follow-up reminder. */
+	public function testSchedulerQueuesOwnerMessagesInOrder(): void
 	{
-		if (!$this->_connection instanceof PDO)
-		{
-			return;
-		}
-
-		$this->_connection->exec('SET FOREIGN_KEY_CHECKS = 0');
-
-		foreach (['mail_log', 'mail_queue', 'audit_log', 'check_cycles', 'monitors', 'users'] as $table)
-		{
-			$this->_connection->exec('DROP TABLE IF EXISTS `' . $table . '`');
-		}
-
-		$this->_connection->exec('SET FOREIGN_KEY_CHECKS = 1');
+		$logger = new Logger(sys_get_temp_dir() . '/pulse-scheduler-test.log');
+		$config = ['name' => 'Pulse', 'base_url' => 'https://pulse.example.test', 'display_timezone' => 'UTC'];
+		$composer = new NotificationComposer(new NotificationLanguage(['en'], 'en'), dirname(__DIR__, 2) . '/app/Lang', $config);
+		$state = new MonitorStateMachine();
+		$scheduler = new NotificationScheduler(
+			$this->_database,
+			new MonitorExecutionService($this->_database, $state, $logger),
+			$this->_queue,
+			$composer,
+			new MessageRepository($this->_database),
+			new QuickCheckInService($this->_database, $config),
+			new EscalationService($this->_database, $state, $composer, $logger, 3),
+			$logger,
+			3
+		);
+		$worker = new MailQueueWorker($this->_queue, new RecordingMailTransport(), $logger, 120, [0]);
+		$types = 'SELECT mail_type FROM mail_queue ORDER BY id';
+		$scheduler->Run();
+		$scheduler->Run();
+		self::assertSame(['owner_due_notice'], $this->_connection->query($types)->fetchAll(PDO::FETCH_COLUMN));
+		self::assertSame(1, $worker->Process(10)['sent']);
+		$scheduler->Run();
+		$scheduler->Run();
+		self::assertSame(['owner_due_notice', 'owner_reminder'], $this->_connection->query($types)->fetchAll(PDO::FETCH_COLUMN));
+		self::assertSame(1, $worker->Process(10)['sent']);
+		self::assertSame(1, (int)$this->_connection->query('SELECT reminders_sent FROM check_cycles WHERE id = 1')->fetchColumn());
 	}
 
 	public function testSuccessfulReminderAdvancesCycleOnlyAfterTransportSuccess(): void
@@ -100,7 +107,7 @@ class NotificationQueueTest extends TestCase
 
 		self::assertSame(1, $worker->Process(10)['sent']);
 		self::assertSame('sent', $this->_connection?->query('SELECT status FROM mail_queue WHERE id = ' . $jobId)->fetchColumn());
-		self::assertNotFalse($this->_connection?->query('SELECT due_notice_sent_at FROM check_cycles WHERE id = 1')->fetchColumn());
+		self::assertIsString($this->_connection?->query('SELECT due_notice_sent_at FROM check_cycles WHERE id = 1')->fetchColumn());
 		self::assertSame(0, (int)$this->_connection?->query('SELECT reminders_sent FROM check_cycles WHERE id = 1')->fetchColumn());
 		self::assertSame(1, (int)$this->_connection?->query("SELECT COUNT(*) FROM audit_log WHERE event_type = 'mail.due_notice_sent'")->fetchColumn());
 	}
@@ -129,6 +136,61 @@ class NotificationQueueTest extends TestCase
 		self::assertCount(0, $this->_queue->ClaimBatch('worker-b', 10, 120));
 	}
 
+	/** @brief Emergency owner warnings are claimed ahead of earlier recipient jobs. */
+	public function testOwnerReleaseWarningHasPriorityAndIsClaimedOnlyOnce(): void
+	{
+		self::assertInstanceOf(MailQueueRepository::class, $this->_queue);
+		$recipientId = $this->_queue->Enqueue([
+			'user_id' => 1,
+			'check_cycle_id' => 1,
+			'monitor_id' => 1,
+			'mail_type' => 'recipient_notification',
+			'idempotency_key' => 'recipient:test:priority',
+			'recipient_email' => 'recipient@example.test',
+			'subject' => 'Recipient',
+			'body_text' => 'Release link',
+			'max_attempts' => 3,
+			'available_at' => gmdate('Y-m-d H:i:s', time() - 60),
+		]);
+		$ownerId = $this->_queue->Enqueue([
+			'user_id' => 1,
+			'check_cycle_id' => 1,
+			'monitor_id' => 1,
+			'mail_type' => 'owner_release_warning',
+			'idempotency_key' => 'owner-warning:test:priority',
+			'recipient_email' => 'owner@example.test',
+			'subject' => 'Final warning',
+			'body_text' => 'Emergency stop link',
+			'max_attempts' => 3,
+			'available_at' => gmdate('Y-m-d H:i:s'),
+		]);
+
+		self::assertLessThan($ownerId, $recipientId);
+		$first = $this->_queue->ClaimBatch('worker-a', 1, 120);
+		self::assertCount(1, $first);
+		self::assertSame($ownerId, (int)$first[0]['id']);
+		self::assertSame('owner_release_warning', $first[0]['mail_type']);
+		self::assertNull($this->_queue->ClaimById($ownerId, 'worker-b', 120));
+		$second = $this->_queue->ClaimBatch('worker-b', 1, 120);
+		self::assertCount(1, $second);
+		self::assertSame($recipientId, (int)$second[0]['id']);
+	}
+
+	/** @brief A reminder discarded by a reduced limit cannot be delivered after it is claimed. */
+	public function testLoweredReminderLimitInvalidatesAlreadyQueuedReminder(): void
+	{
+		self::assertInstanceOf(MailQueueRepository::class, $this->_queue);
+		$jobId = $this->EnqueueReminder('reminder:test:reduced-limit');
+		$jobs = $this->_queue->ClaimBatch('worker-a', 1, 120);
+		self::assertCount(1, $jobs);
+		self::assertSame($jobId, (int)$jobs[0]['id']);
+		self::assertTrue($this->_queue->IsStillDeliverable($jobs[0]));
+		$this->_connection?->exec('UPDATE check_cycles SET max_reminders = 0 WHERE id = 1');
+		self::assertFalse($this->_queue->IsStillDeliverable($jobs[0]));
+		self::assertTrue($this->_queue->CancelClaim($jobId, 'worker-a'));
+		self::assertSame('cancelled', $this->_connection?->query('SELECT status FROM mail_queue WHERE id = ' . $jobId)->fetchColumn());
+	}
+
 	private function EnqueueReminder(string $key): int
 	{
 		self::assertInstanceOf(MailQueueRepository::class, $this->_queue);
@@ -148,71 +210,12 @@ class NotificationQueueTest extends TestCase
 		]);
 	}
 
+	/** @brief Seed the records required by this test class. */
 	private function CreateFixture(): void
 	{
-		self::assertInstanceOf(PDO::class, $this->_connection);
-		$this->tearDown();
-		$this->_connection->exec('CREATE TABLE users (id BIGINT UNSIGNED PRIMARY KEY, email VARCHAR(255), display_name VARCHAR(255), is_active TINYINT(1)) ENGINE=InnoDB');
-		$this->_connection->exec('CREATE TABLE monitors (id BIGINT UNSIGNED PRIMARY KEY, user_id BIGINT UNSIGNED, name VARCHAR(255), is_paused TINYINT(1), is_archived TINYINT(1) NOT NULL DEFAULT 0) ENGINE=InnoDB');
-		$this->_connection->exec("CREATE TABLE check_cycles
-		(
-			id BIGINT UNSIGNED PRIMARY KEY,
-			monitor_id BIGINT UNSIGNED,
-			status ENUM('scheduled','awaiting','safety_pending','overdue','escalated','confirmed','cancelled'),
-			reminders_sent INT UNSIGNED NOT NULL DEFAULT 0,
-			due_notice_sent_at DATETIME NULL,
-			last_reminder_sent_at DATETIME NULL,
-			updated_at DATETIME NOT NULL
-		) ENGINE=InnoDB");
-		$this->_connection->exec("CREATE TABLE mail_queue
-		(
-			id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-			user_id BIGINT UNSIGNED NOT NULL,
-			check_cycle_id BIGINT UNSIGNED NULL,
-			monitor_id BIGINT UNSIGNED NULL,
-			contact_id BIGINT UNSIGNED NULL,
-			safety_request_id BIGINT UNSIGNED NULL,
-			recipient_delivery_id BIGINT UNSIGNED NULL,
-			mail_type VARCHAR(50) NOT NULL,
-			idempotency_key VARCHAR(191) NOT NULL UNIQUE,
-			reminder_number INT UNSIGNED NULL,
-			recipient_email VARCHAR(255) NOT NULL,
-			subject VARCHAR(255) NOT NULL,
-			body_text LONGTEXT NOT NULL,
-			status ENUM('queued','retrying','processing','sent','failed','cancelled') NOT NULL,
-			attempt_count INT UNSIGNED NOT NULL,
-			max_attempts INT UNSIGNED NOT NULL,
-			last_error TEXT NULL,
-			available_at DATETIME NOT NULL,
-			locked_at DATETIME NULL,
-			locked_until DATETIME NULL,
-			locked_by VARCHAR(64) NULL,
-			lease_token CHAR(32) NULL,
-			sent_at DATETIME NULL,
-			failed_at DATETIME NULL,
-			cancelled_at DATETIME NULL,
-			created_at DATETIME NOT NULL,
-			updated_at DATETIME NOT NULL
-		) ENGINE=InnoDB");
-		$this->_connection->exec("CREATE TABLE mail_log
-		(
-			id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-			queue_id BIGINT UNSIGNED NULL,
-			user_id BIGINT UNSIGNED NOT NULL,
-			check_cycle_id BIGINT UNSIGNED NULL,
-			mail_type VARCHAR(50) NOT NULL,
-			recipient_email VARCHAR(255) NOT NULL,
-			subject VARCHAR(255) NOT NULL,
-			attempt_number INT UNSIGNED NOT NULL,
-			status ENUM('sent','retrying','failed') NOT NULL,
-			error_message TEXT NULL,
-			smtp_message TEXT NULL,
-			created_at DATETIME NOT NULL
-		) ENGINE=InnoDB");
-		$this->_connection->exec('CREATE TABLE audit_log (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED, event_type VARCHAR(100), entity_type VARCHAR(100), entity_id BIGINT UNSIGNED, message TEXT, context_json JSON NULL, created_at DATETIME) ENGINE=InnoDB');
-		$this->_connection->exec("INSERT INTO users VALUES (1, 'owner@example.com', 'Owner', 1)");
-		$this->_connection->exec("INSERT INTO monitors VALUES (1, 1, 'Weekly check', 0)");
-		$this->_connection->exec("INSERT INTO check_cycles VALUES (1, 1, 'awaiting', 0, NULL, NULL, UTC_TIMESTAMP())");
+		$this->_connection->exec("INSERT INTO users (id,email,display_name,password_hash) VALUES (1, 'owner@example.com', 'Owner', 'unused')");
+		$this->_connection->exec("INSERT INTO monitors (id, user_id, name, check_interval_days, response_window_days, reminder_interval_days, max_reminders) VALUES (1, 1, 'Weekly check', 7, 2, 1, 3)");
+		$this->_connection->exec("INSERT INTO check_cycles (id, monitor_id, status, started_at, due_at, response_deadline_at, max_reminders, reminders_sent, due_notice_sent_at, last_reminder_sent_at, updated_at) VALUES (1, 1, 'awaiting', UTC_TIMESTAMP() - INTERVAL 3 DAY, UTC_TIMESTAMP() - INTERVAL 2 DAY, UTC_TIMESTAMP() - INTERVAL 1 DAY, 3, 0, NULL, NULL, UTC_TIMESTAMP())");
 	}
 }
 

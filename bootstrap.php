@@ -281,6 +281,7 @@ return [
 	'accountService' => $accountService,
 	'auth' => $auth,
 	'translator' => $translator,
+	'locale' => $locale,
 	'languageCatalog' => $languageCatalog,
 	'markdownRenderer' => $markdownRenderer,
 	'notificationLanguage' => $notificationLanguage,

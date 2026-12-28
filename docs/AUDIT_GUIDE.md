@@ -132,7 +132,7 @@ Create an active test monitor.
 
 Verify:
 
-- Check in now starts a fresh interval;
+- Check in all starts a fresh interval;
 - checking in early is safe;
 - paused/escalated/archived monitors are excluded from global check-in;
 - location-aware monitors request one browser position, location failure does not block check-in, and monitors without the opt-in do not store the shared position;
@@ -423,7 +423,7 @@ Check:
 - empty-state actions;
 - responsive tabs and tables;
 - subdued persistent help directly below or inside its related field, including keyboard/touch use without hover;
-- a distinctive **Check in now** action on Dashboard and Monitors;
+- a distinctive **Check in all** action on Dashboard and Monitors;
 - separate Active/Archived monitor tabs and action controls;
 - warning placement;
 - destructive confirmations;
@@ -504,3 +504,40 @@ Before shipping:
 - [ ] No critical known issue remains
 
 If all of these are satisfied, record intentionally postponed features separately rather than treating them as hidden release defects.
+
+## Automated checks
+
+Run these checks from the complete source tree. Install the Composer development dependencies with PHP 8.4 or newer. Enable PDO MySQL and PDO SQLite. Use an empty disposable MySQL or MariaDB database whose name ends in `_test`. Give the test account permission to run migrations and create triggers in that database. Only one test process should use a given database at a time.
+
+The integration suite creates the schema and removes its tables after each test. It refuses to start against a nonempty database. If a run is interrupted, use a fresh empty test database. Supply `PULSE_TEST_DB_PASSWORD` through your local environment.
+
+```sh
+composer install
+export PULSE_TEST_DB_DATABASE=pulse_test
+export PULSE_TEST_DB_HOST=127.0.0.1
+export PULSE_TEST_DB_PORT=3306
+export PULSE_TEST_DB_USERNAME=pulse_test
+vendor/bin/phpunit --fail-on-skipped --fail-on-deprecation --fail-on-phpunit-deprecation
+```
+
+For the JavaScript checks use Node.js and jsdom 26, available to Node through a local development installation. The following commands render temporary test HTML from the same fixtures used by PHPUnit.
+
+```sh
+set -e
+fixtures=$(mktemp -d)
+trap 'rm -f "$fixtures/monitor.html" "$fixtures/recipient.html" "$fixtures/editor.html"; rmdir "$fixtures"' EXIT
+php -r 'require "vendor/autoload.php"; echo Pulse\Tests\Support\EditorFixture::Render("monitors.edit");' > "$fixtures/monitor.html"
+php -r 'require "vendor/autoload.php"; echo Pulse\Tests\Support\EditorFixture::Render("recipients.documents");' > "$fixtures/recipient.html"
+php -r 'require "vendor/autoload.php"; echo Pulse\Tests\Support\EditorFixture::Render("recipients.edit");' > "$fixtures/editor.html"
+node --check public/assets/app.js
+node tools/test_assignment_picker.js "$fixtures/recipient.html"
+node tools/test_document_sorting.js "$fixtures/recipient.html"
+node tools/test_mail_diagnostics.js "$fixtures/monitor.html"
+node tools/test_help.js "$fixtures/monitor.html" "$fixtures/editor.html"
+node tools/test_document_drafts.js
+node tools/test_document_drops.js
+node tools/test_password_visibility.js
+node tools/test_portal_animation.js
+```
+
+The automated queue tests simulate delivery locally. Use the manual checks above for real mail delivery, browser interaction and deployment verification.

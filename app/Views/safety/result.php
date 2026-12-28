@@ -14,7 +14,7 @@ ob_start();
 ?>
 
 <div class="safety-response-page">
-	<h1><?= e__('safety.result.heading') ?></h1>
+	<?= pulse_heading(__('safety.result.heading'), 'safety.result', $locale, $currentUser ?? null) ?>
 	<p><?= e__('safety.result.' . $result) ?></p>
 	<div class="privacy-note"><?= e__('safety.result.no_release') ?></div>
 </div>

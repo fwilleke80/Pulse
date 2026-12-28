@@ -61,8 +61,7 @@ class NotificationInfrastructureSourceTest extends TestCase
 	{
 		$source = (string)file_get_contents(dirname(__DIR__, 2) . '/app/Services/NotificationScheduler.php');
 		$escalation = (string)file_get_contents(dirname(__DIR__, 2) . '/app/Services/EscalationService.php');
-		self::assertStringContainsString("'mail_type' => 'owner_due_notice'", $source);
-		self::assertStringContainsString("'mail_type' => 'owner_reminder'", $source);
+		// Owner notices and reminders are exercised end-to-end in NotificationQueueTest.
 		self::assertStringContainsString('StartSafetyGate', $source);
 		self::assertStringContainsString('StageRecipientRelease', $source);
 		self::assertStringContainsString("'mail_type' => 'safety_invitation'", $escalation);

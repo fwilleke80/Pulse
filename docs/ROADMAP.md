@@ -64,7 +64,7 @@ MP3 and H.264/AAC in MP4 are the primary interoperability targets. Additional ac
 Pulse 1.2.7 simplifies the owner interface and adds recovery-readiness guidance:
 
 - persistent field help is visually quieter but remains available to mouse, touch, keyboard, and assistive-technology users;
-- **Check in now** is a distinctive primary action, Dashboard recent activity is capped at five items, and monitor active/archive views use separate tabs;
+- **Check in all** is a distinctive primary action, Dashboard recent activity is capped at five items, and monitor active/archive views use separate tabs;
 - schedule fields explain their lifecycle effect, monitor and document editor alignment is tightened, and recipient document assignment uses compact cards;
 - TOTP-enabled accounts see warnings for a missing passkey and three or fewer unused recovery codes;
 - recovery guidance identifies passkey, unused recovery code, and a matching database-plus-`.env` restore as the supported routes, without adding a weaker email or security-question bypass.

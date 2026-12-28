@@ -13,7 +13,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('about.heading') ?></h1>
+<?= pulse_heading(__('about.heading'), 'static.about', $locale, $currentUser ?? null) ?>
 <p><?= e__('about.message.1') ?></p>
 <p><?= e__('about.message.2') ?></p>
 

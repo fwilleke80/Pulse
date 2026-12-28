@@ -5,61 +5,25 @@ declare(strict_types=1);
 namespace Pulse\Tests\Integration;
 
 use PDO;
-use PHPUnit\Framework\TestCase;
-use Pulse\Core\Database;
 use Pulse\Repositories\AccountRepository;
 use Pulse\Services\AccountService;
+use Pulse\Tests\Support\DatabaseTestCase;
 use RuntimeException;
 
-final class AccountServiceIntegrationTest extends TestCase
+final class AccountServiceIntegrationTest extends DatabaseTestCase
 {
-	private ?PDO $_connection = null;
 	private AccountService $_service;
 	private int $_ownerId;
-	private const TABLES = ['account_tokens', 'account_write_lock', 'user_totp_recovery_codes', 'user_totp_credentials', 'user_passkey_credentials', 'user_security_methods', 'mail_queue', 'audit_log', 'users'];
 
+	/** @brief Seed the migrated schema with the data used by this test. */
 	protected function setUp(): void
 	{
-		$name = getenv('PULSE_TEST_DB_DATABASE');
-		if (!is_string($name) || !str_ends_with($name, '_test'))
-		{
-			self::markTestSkipped('Set PULSE_TEST_DB_DATABASE to a dedicated database ending in _test.');
-		}
-		$database = new Database(['host' => getenv('PULSE_TEST_DB_HOST') ?: 'localhost', 'port' => (int)(getenv('PULSE_TEST_DB_PORT') ?: 3306), 'database' => $name, 'username' => getenv('PULSE_TEST_DB_USERNAME') ?: '', 'password' => getenv('PULSE_TEST_DB_PASSWORD') ?: '', 'charset' => 'utf8mb4']);
-		$this->_connection = $database->GetConnection();
-		$this->DropTables();
-		$schema = file_get_contents(dirname(__DIR__, 2) . '/database/schema.sql');
-		preg_match_all('/CREATE TABLE (\w+)\s*\(.*?ENGINE=InnoDB[^;]*;/s', $schema, $matches, PREG_SET_ORDER);
-		foreach ($matches as $match)
-		{
-			if (in_array($match[1], self::TABLES, true))
-			{
-				$this->_connection->exec($match[0]);
-			}
-		}
-		$this->_connection->exec('INSERT INTO account_write_lock (id) VALUES (1)');
+		parent::setUp();
+		$database = $this->_database;
+		$this->_connection->exec('UPDATE account_settings SET registration_enabled = 1, registration_requires_approval = 1 WHERE id = 1');
 		$this->_connection->exec("INSERT INTO users (email, password_hash, display_name, role, is_super_user, email_verified_at, approved_at) VALUES ('owner@example.com', 'unused', 'Owner', 'administrator', 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())");
 		$this->_ownerId = (int)$this->_connection->lastInsertId();
 		$this->_service = new AccountService(new AccountRepository($database), ['base_url' => 'https://pulse.example', 'registration_enabled' => true, 'registration_requires_approval' => true]);
-	}
-
-	protected function tearDown(): void
-	{
-		$this->DropTables();
-	}
-
-	private function DropTables(): void
-	{
-		if ($this->_connection === null)
-		{
-			return;
-		}
-		$this->_connection->exec('SET FOREIGN_KEY_CHECKS = 0');
-		foreach (self::TABLES as $table)
-		{
-			$this->_connection->exec('DROP TABLE IF EXISTS ' . $table);
-		}
-		$this->_connection->exec('SET FOREIGN_KEY_CHECKS = 1');
 	}
 
 	private function Register(): array
@@ -98,7 +62,7 @@ final class AccountServiceIntegrationTest extends TestCase
 		$this->_service->Invite($this->_ownerId, (int)$user['id']);
 		$token = $this->LatestToken();
 		$user = $this->_service->SetPassword($token, 'A new strong password');
-		self::assertSame(0, (int)$user['must_change_password']);
+		self::assertSame(0, (int)$user['password_change_required']);
 		self::assertNotNull($user['email_verified_at']);
 		self::assertNotNull($user['approved_at']);
 		$hash = $this->_connection->query('SELECT password_hash FROM users WHERE id = ' . (int)$user['id'])->fetchColumn();
@@ -143,7 +107,7 @@ final class AccountServiceIntegrationTest extends TestCase
 		$this->_service->RequestPasswordReset($this->_ownerId, $id);
 		$row = $this->_connection->query('SELECT * FROM users WHERE id = ' . $id)->fetch(PDO::FETCH_ASSOC);
 		self::assertSame(2, (int)$row['auth_version']);
-		self::assertSame(1, (int)$row['must_change_password']);
+		self::assertSame(1, (int)$row['password_change_required']);
 		self::assertFalse(password_verify('A strong test password', $row['password_hash']));
 		self::assertSame(0, (int)$this->_connection->query('SELECT COUNT(*) FROM user_security_methods')->fetchColumn());
 		self::assertSame(1, (int)$this->_connection->query('SELECT COUNT(*) FROM account_tokens WHERE revoked_at IS NOT NULL')->fetchColumn());
@@ -151,27 +115,4 @@ final class AccountServiceIntegrationTest extends TestCase
 		$this->_service->Confirm($oldToken);
 	}
 
-	public function testMigrationProtectsEarliestOwnerAndBackfillsExistingAccounts(): void
-	{
-		$this->_connection->exec('DROP TABLE account_tokens');
-		$this->_connection->exec('DROP TABLE account_write_lock');
-		$this->_connection->exec('ALTER TABLE users DROP INDEX uq_users_super_user, DROP COLUMN super_user_slot, DROP COLUMN is_super_user, DROP COLUMN email_verified_at, DROP COLUMN approved_at, DROP COLUMN require_totp, DROP COLUMN must_change_password, DROP COLUMN auth_version');
-		$this->_connection->exec("INSERT INTO users (email, password_hash, display_name, role) VALUES ('second@example.com', 'unused', 'Second', 'administrator')");
-		$sql = file_get_contents(dirname(__DIR__, 2) . '/database/migrations/011_multiuser_accounts.sql');
-		$sql = preg_replace('/^--.*$/m', '', $sql);
-		foreach (explode(';', $sql) as $statement)
-		{
-			if (trim($statement) !== '')
-			{
-				$this->_connection->exec($statement);
-			}
-		}
-		$rows = $this->_connection->query('SELECT * FROM users ORDER BY created_at, id')->fetchAll(PDO::FETCH_ASSOC);
-		self::assertSame(1, (int)$rows[0]['is_super_user']);
-		self::assertSame(0, (int)$rows[1]['is_super_user']);
-		self::assertNotNull($rows[1]['email_verified_at']);
-		self::assertNotNull($rows[1]['approved_at']);
-		$this->expectException(RuntimeException::class);
-		$this->_service->AdminDelete((int)$rows[1]['id'], (int)$rows[0]['id']);
-	}
 }

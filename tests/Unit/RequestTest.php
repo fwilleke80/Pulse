@@ -15,6 +15,15 @@ use Pulse\Core\Request;
 
 class RequestTest extends TestCase
 {
+	/** @brief Only the explicit HTTP header selects the asynchronous response. */
+	public function testDocumentSaveHeader(): void
+	{
+		$key = 'HTTP_X_PULSE_DOCUMENT_SAVE';
+		self::assertTrue((new Request([], [], [], [$key => '1']))->IsDocumentSave());
+		self::assertFalse((new Request([$key => '1'], [$key => '1'], [], []))->IsDocumentSave());
+		self::assertFalse((new Request([], [], [], [$key => '0']))->IsDocumentSave());
+	}
+
 	public function testTypedInputAndPath(): void
 	{
 		$request = new Request(

@@ -298,7 +298,7 @@ class AuthController extends BaseController
 			}
 
 			$this->_session->Remove('pulse_quick_checkin_token_hash');
-			$this->Flash('warning', __('quick_checkin.invalid'));
+			$this->Flash('warning', __('quick_checkin.after_login'));
 			$this->Redirect('/');
 		}
 

@@ -10,7 +10,7 @@ ob_start();
 ?>
 <section class="portal-closed-message">
 	<p class="portal-delivery-eyebrow"><?= e__('portal.closed.eyebrow') ?></p>
-	<h1><?= e__('portal.closed.heading') ?></h1>
+	<?= pulse_heading(__('portal.closed.heading'), 'portal.closed', $locale, $currentUser ?? null) ?>
 	<p><?= e__('portal.closed.message') ?></p>
 </section>
 <?php

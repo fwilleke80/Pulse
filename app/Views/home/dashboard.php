@@ -63,9 +63,8 @@ $activityTranslationKeys = [
 ob_start();
 ?>
 
-<h1><?= e__('dashboard.heading') ?></h1>
+<?= pulse_heading(__('dashboard.heading'), 'home.dashboard', $locale, $currentUser ?? null) ?>
 <p><?= e__('dashboard.message.1', ['name' => $user['display_name']]) ?></p>
-<p><?= e__('dashboard.message.2') ?></p>
 
 <?php if ($cronStatus !== 'recent'): ?>
 	<section class="dashboard-system-warning" role="alert">
@@ -112,13 +111,12 @@ ob_start();
 	<section class="global-check-in-card">
 		<div>
 			<h2><?= e__('dashboard.check_in.heading') ?></h2>
-			<p><?= e__('dashboard.check_in.message', ['count' => count($activeMonitors)]) ?></p>
 		</div>
 		<form method="post" action="<?= e($base_url) ?>/monitors/check-in"<?= $locationRequested ? ' ' . check_in_location_attributes($locationReverseGeocodeUrl, $locale) : '' ?>>
 			<?= csrf_field() ?>
 			<input type="hidden" name="redirect" value="/">
 			<?php if ($locationRequested): ?><?php require __DIR__ . '/../partials/check-in-location.php'; ?><?php endif; ?>
-			<button type="submit" class="btn-primary btn-check-in"><span class="check-in-button-icon" aria-hidden="true">✓</span><span><?= e__('monitors.check_in.submit') ?></span></button>
+			<button type="submit" class="btn-primary btn-check-in"><span class="check-in-button-icon" aria-hidden="true">✓</span><span><?= e__('monitors.check_in.all') ?></span></button>
 		</form>
 	</section>
 <?php else: ?>

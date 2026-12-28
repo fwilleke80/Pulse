@@ -14,6 +14,22 @@ use PHPUnit\Framework\TestCase;
 
 final class MonitorOperationalOverviewSourceTest extends TestCase
 {
+	/** @brief Monitors can be sorted by deadlines and operational urgency in any locale. */
+	public function testMonitorListSortsStatusByUrgencyAndDeadlinesByDate(): void
+	{
+		$root = dirname(__DIR__, 2);
+		$view = (string)file_get_contents($root . '/app/Views/monitors/index.php');
+		$script = (string)file_get_contents($root . '/public/assets/app.js');
+		self::assertStringContainsString('data-sort-column="2" data-sort-kind="number"', $view);
+		self::assertStringContainsString("'overdue' => 0", $view);
+		self::assertStringContainsString("'checked-in' => 4", $view);
+		self::assertStringContainsString('data-sort-value="<?= $statusPriority ?>"', $view);
+		self::assertStringContainsString('data-sort-column="3" data-sort-kind="date"', $view);
+		self::assertStringContainsString('data-sort-column="4" data-sort-kind="date"', $view);
+		self::assertStringContainsString("kind === 'number' ? Number(left) - Number(right)", $script);
+		self::assertStringContainsString('monitor_action_label($nextAction)', $view);
+	}
+
 	/** @brief Keeps the dashboard focused on the next actual lifecycle action. */
 	public function testDashboardShowsDerivedNextAction(): void
 	{
@@ -29,15 +45,15 @@ final class MonitorOperationalOverviewSourceTest extends TestCase
 	}
 
 	/** @brief Keeps a read-only status tab with future plan and monitor-specific history. */
-	public function testMonitorEditorHasOperationalStatusTab(): void
+	public function testMonitorOverviewIncludesOperationalStatus(): void
 	{
 		$root = dirname(__DIR__, 2);
 		$view = (string)file_get_contents($root . '/app/Views/monitors/edit.php');
 		$controller = (string)file_get_contents($root . '/app/Controllers/MonitorController.php');
 		$service = (string)file_get_contents($root . '/app/Services/MonitorStatusService.php');
 
-		self::assertStringContainsString("'status' => 'monitors.tabs.status'", $view);
-		self::assertStringContainsString('data-tab-panel="status"', $view);
+		self::assertStringContainsString('data-tab-target="overview"', \Pulse\Tests\Support\EditorFixture::Render('monitors.edit'));
+		self::assertStringContainsString('data-tab-panel="overview"', $view);
 		self::assertStringContainsString('monitors.status.next.heading', $view);
 		self::assertStringContainsString('monitors.status.history.heading', $view);
 		self::assertStringContainsString('FindHistoryForMonitorForUser', $controller);
@@ -81,7 +97,7 @@ final class MonitorOperationalOverviewSourceTest extends TestCase
 		self::assertStringContainsString('data-recipient-assignment-checkbox', $view);
 		self::assertStringContainsString('data-recipient-sort="assigned"', $view);
 		self::assertStringContainsString('data-recipient-sort="name"', $view);
-		self::assertStringContainsString('monitors/recipients/assignments', $view);
+		self::assertMatchesRegularExpression('/name="contact_ids\[\]"\s+form="monitor-settings-form"/', \Pulse\Tests\Support\EditorFixture::Render('monitors.edit'));
 		self::assertStringNotContainsString('id="add_recipient_contact"', $view);
 		self::assertStringContainsString('sortCards', $script);
 		self::assertStringContainsString('data-initially-assigned', $view);

@@ -18,7 +18,7 @@ ob_start();
 $addresses = \Pulse\Core\EmailAddressCollection::FromRow($contact);
 ?>
 
-<h1><?= e__('contacts.edit.heading') ?></h1>
+<?= pulse_heading(__('contacts.edit.heading'), 'contacts.edit', $locale, $currentUser ?? null) ?>
 <form method="post" action="<?= e($base_url) ?>/contacts/update">
 	<?= csrf_field() ?>
 	<input type="hidden" name="id" value="<?= (int)$contact['id'] ?>">

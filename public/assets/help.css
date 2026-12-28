@@ -1,0 +1,260 @@
+/** @file help.css
+ * @brief Reading layout shared by contextual and standalone help.
+ */
+.page-heading
+{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .75rem;
+	margin-bottom: 1rem;
+}
+.page-heading h1
+{
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.help-context
+{
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .3rem .6rem;
+	margin: 0;
+	border: 1px solid var(--border);
+	border-radius: 2rem;
+	text-decoration: none;
+	font-size: .9rem;
+	font-weight: 600;
+	background: var(--surface);
+}
+.help-context span
+{
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	text-align: center;
+	width: 1.3em;
+	line-height: 1.2;
+}
+.help-context:hover, .help-tree [aria-current]
+{
+	background: var(--surface-subtle);
+	text-decoration: underline;
+}
+.help-panel
+{
+	position: fixed;
+	inset: 0 0 0 auto;
+	margin: 0;
+	padding: 0;
+	max-width: 100%;
+	max-height: 100%;
+	height: 100dvh;
+	width: min(36rem, 100%);
+	border: 0;
+	border-left: 1px solid var(--border);
+	color: var(--text);
+	background: var(--surface);
+	box-shadow: -1rem 0 4rem #0002;
+}
+.help-panel[open]
+{
+	display: flex;
+	flex-direction: column;
+}
+.help-panel::backdrop
+{
+	background: rgb(12 22 45 / 32%);
+}
+.help-tools, .help-reader .help-search, .help-steps
+{
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+.help-tools
+{
+	padding: .75rem 1rem;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface-subtle);
+}
+.help-tools button
+{
+	padding: 0;
+	min-width: 2.6rem;
+	min-height: 2.6rem;
+	font-size: 1.25rem;
+}
+.help-tools a
+{
+	margin-inline: auto;
+	font-weight: 600;
+	font-size: .9rem;
+}
+.help-scroll
+{
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: clamp(1rem, 4vw, 2rem);
+	outline: none;
+}
+.help-reader .help-search
+{
+	max-width: 46rem;
+	margin: 0 0 1.4rem;
+}
+.help-reader .help-search input
+{
+	min-width: 0;
+	flex: 1;
+}
+.help-grid, .help-sections
+{
+	display: grid;
+	grid-template-columns: minmax(12rem, 22%) minmax(0, 1fr);
+	gap: clamp(1rem, 4vw, 3rem);
+}
+.help-sections
+{
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 1rem;
+	align-items: start;
+}
+.help-panel .help-sections
+{
+	grid-template-columns: 1fr;
+}
+.help-tree details, .help-sections section
+{
+	padding: .85rem;
+	border-radius: var(--radius);
+	background: var(--surface-subtle);
+	margin: .6rem 0;
+}
+.help-tree summary, .help-tree [aria-current]
+{
+	font-weight: 650;
+	cursor: pointer;
+}
+.help-tree a, .help-result, .help-sections a
+{
+	display: block;
+	padding: .45rem .2rem;
+}
+.help-reader a
+{
+	text-underline-offset: .2em;
+}
+.help-result
+{
+	border-bottom: 1px solid var(--border);
+}
+.help-page, .help-tree
+{
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.help-page > div[lang], .help-page > ul, .help-steps
+{
+	max-width: 70ch;
+	line-height: 1.7;
+}
+.help-page h1
+{
+	font-size: clamp(1.55rem, 3vw, 2.1rem);
+	line-height: 1.2;
+	margin: .6rem 0 1.2rem;
+}
+.help-page h2
+{
+	font-size: 1.12rem;
+	margin: 1.4rem 0 .55rem;
+}
+.help-sections h2
+{
+	margin-top: 0;
+}
+.help-crumb, .help-steps small
+{
+	display: block;
+	color: var(--muted);
+	font-size: .87rem;
+}
+.help-steps
+{
+	align-items: start;
+	justify-content: space-between;
+	border-top: 1px solid var(--border);
+	margin-top: 1.5rem;
+	padding-top: 1rem;
+}
+.help-steps a
+{
+	max-width: 48%;
+}
+.help-steps a[rel=next]
+{
+	margin-left: auto;
+	text-align: right;
+}
+@media (max-width: 760px)
+{
+	.help-grid
+	{
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.help-tree
+	{
+		display: none;
+	}
+	.help-panel
+	{
+		width: 100%;
+	}
+}
+@media (prefers-reduced-motion: no-preference)
+{
+	.help-panel[open]
+	{
+		animation: pulse-help-enter .2s ease-out;
+	}
+	@keyframes pulse-help-enter
+	{
+		from
+		{
+			transform: translateX(100%);
+		}
+	}
+}
+
+.help-branch
+{
+	padding-inline-start: .8rem;
+	border-inline-start: 1px solid var(--border);
+}
+.help-tree details details
+{
+	padding: 0;
+	margin: 0;
+}
+.help-reader summary
+{
+	cursor: pointer;
+	padding-block: .4rem;
+}
+.help-reader summary a
+{
+	display: inline;
+	font-weight: 600;
+}
+.help-tree > details
+{
+	padding: .45rem;
+}
+.help-tree
+{
+	max-height: 78dvh;
+	overflow-y: auto;
+}

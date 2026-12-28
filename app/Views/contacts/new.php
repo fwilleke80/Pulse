@@ -15,7 +15,7 @@ declare(strict_types=1);
 ob_start();
 ?>
 
-<h1><?= e__('contacts.add.heading') ?></h1>
+<?= pulse_heading(__('contacts.add.heading'), 'contacts.new', $locale, $currentUser ?? null) ?>
 <form method="post" action="<?= e($base_url) ?>/contacts/create">
 	<?= csrf_field() ?>
 	<label for="name"><?= e__('contacts.add.name') ?></label>

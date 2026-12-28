@@ -4,7 +4,8 @@ declare(strict_types=1);
 $section = 'users';
 ob_start();
 ?>
-<div class="editor-heading"><h1><?= e__('accounts.heading') ?></h1><a class="button-link" href="<?= e($base_url) ?>/administration/users/edit"><?= e__('accounts.create') ?></a></div>
+<?= pulse_heading(__('accounts.heading'), 'administration.users.index', $locale, $currentUser ?? null) ?>
+<div class="editor-heading"><a class="button-link" href="<?= e($base_url) ?>/administration/users/edit"><?= e__('accounts.create') ?></a></div>
 <?php require __DIR__ . '/../navigation.php'; ?>
 <?php if ($accounts === []): ?><p><?= e__('accounts.empty') ?></p><?php else: ?>
 <div class="table-scroll"><table class="user-accounts-table">

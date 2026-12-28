@@ -31,7 +31,12 @@ final class BaselineIntegritySourceTest extends TestCase
 
 		self::assertIsArray($migrations);
 		sort($migrations);
-		self::assertCount(9, $migrations);
+		foreach ($migrations as $index => $path)
+		{
+			self::assertStringStartsWith(sprintf('%03d_', $index + 1), basename($path));
+		}
+		self::assertContains('010_release_emergency_safeguards.sql', array_map('basename', $migrations));
+		self::assertContains('011_multiuser_accounts.sql', array_map('basename', $migrations));
 		self::assertStringEndsWith('/001_initial_schema.sql', str_replace('\\', '/', $migrations[0]));
 		self::assertStringEndsWith('/002_security_methods_and_owner_mail.sql', str_replace('\\', '/', $migrations[1]));
 		self::assertStringEndsWith('/003_check_in_locations.sql', str_replace('\\', '/', $migrations[2]));

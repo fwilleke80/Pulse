@@ -33,6 +33,8 @@ $versionLabel = trim((string)$appVersion) !== ''
 		<script src="<?= e($base_url) ?>/assets/vendor/qrcodegen-v1.8.0.js?v=<?= e(rawurlencode($assetVersion)) ?>" defer></script>
 	<?php endif; ?>
 	<script src="<?= e($base_url) ?>/assets/app.js?v=<?= e(rawurlencode($assetVersion)) ?>" defer></script>
+	<link rel="stylesheet" href="/assets/help.css?v=<?= e(rawurlencode($assetVersion)) ?>">
+	<script src="/assets/help.js?v=<?= e(rawurlencode($assetVersion)) ?>" defer></script>
 </head>
 <body>
 
@@ -55,6 +57,7 @@ $versionLabel = trim((string)$appVersion) !== ''
 	<?php else: ?>
 	<a href="<?= e($base_url . $requiredAccountAction) ?>"><?= e__('nav.profile') ?></a>
 	<?php endif; ?>
+	<a href="/help" rel="noreferrer"><?= e__('help.title') ?></a>
 	<form method="post" action="<?= e($base_url) ?>/logout" class="nav-form">
 		<?= csrf_field() ?>
 		<button type="submit" class="nav-link-button"><?= e__('nav.logout') ?></button>
@@ -97,11 +100,13 @@ $versionLabel = trim((string)$appVersion) !== ''
 				<noscript><button type="submit" class="button button-secondary button-small"><?= e__('actions.save') ?></button></noscript>
 			</form>
 		<?php endif; ?>
+		<?php if (empty($isAuthenticated)): ?><a href="/help?lang=<?= e($locale) ?>" rel="noreferrer"><?= e__('help.title') ?></a><?php endif; ?>
 		<a href="<?= e($base_url) ?>/about"><?= e__('footer.about') ?></a>
 		<a href="<?= e($base_url) ?>/imprint"><?= e__('footer.imprint') ?></a>
 	</nav>
 	<p><?= e($appName) ?> <?= e($versionLabel) ?><br>&copy; <?= date('Y') ?> <a href="https://frankwilleke.de" target="_blank" rel="noopener noreferrer">frankwilleke.de</a>. <?= e__('footer.allrightsreserved') ?></p>
 </footer>
 
+<?php require __DIR__ . '/../help/panel.php'; ?>
 </body>
 </html>

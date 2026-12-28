@@ -17,7 +17,7 @@ ob_start();
 ?>
 
 <div class="safety-response-page">
-	<h1><?= e__('safety.confirm.heading') ?></h1>
+	<?= pulse_heading(__('safety.confirm.heading'), 'safety.confirm', $locale, $currentUser ?? null) ?>
 	<p><?= e__('safety.confirm.intro', ['owner' => (string)$safetyRequest['owner_name']]) ?></p>
 	<div class="privacy-note">
 		<strong><?= e__('safety.confirm.scanner_heading') ?></strong>

@@ -30,11 +30,13 @@ $locationRequested = count(array_filter(
 ob_start();
 ?>
 
-<h1><?= e__('monitors.index.heading') ?></h1>
+<?= pulse_heading(__('monitors.index.heading'), 'monitors.index', $locale, $currentUser ?? null) ?>
 <?php if ($cronStatus !== 'recent'): ?>
 	<div class="dashboard-system-warning" role="alert"><div><strong><?= e__('operations.cron.' . $cronStatus . '.heading') ?></strong><p><?= e__('operations.cron.message') ?></p></div></div>
 <?php endif; ?>
-<p><?= e__($showArchived ? 'monitors.index.archived.message' : 'monitors.index.message') ?></p>
+<?php if ($showArchived): ?>
+	<p><?= e__('monitors.index.archived.message') ?></p>
+<?php endif; ?>
 
 <nav class="monitor-view-tabs" aria-label="<?= e__('monitors.index.view.label') ?>">
 	<a href="<?= e($base_url) ?>/monitors" class="monitor-view-tab<?= $showArchived ? '' : ' is-active' ?>"<?= $showArchived ? '' : ' aria-current="page"' ?>><?= e__('monitors.index.view.active') ?></a>
@@ -49,7 +51,7 @@ ob_start();
 				<?= csrf_field() ?>
 				<input type="hidden" name="redirect" value="/monitors">
 				<?php if ($locationRequested): ?><?php require __DIR__ . '/../partials/check-in-location.php'; ?><?php endif; ?>
-				<button type="submit" class="btn-primary btn-check-in"><span class="check-in-button-icon" aria-hidden="true">✓</span><span><?= e__('monitors.check_in.submit') ?></span></button>
+				<button type="submit" class="btn-primary btn-check-in"><span class="check-in-button-icon" aria-hidden="true">✓</span><span><?= e__('monitors.check_in.all') ?></span></button>
 			</form>
 		<?php endif; ?>
 	</div>
